@@ -1110,7 +1110,8 @@
 
     function setRecipientMode(enabled) {
       document.body.classList.toggle("recipient-mode", enabled);
-      $("toggleModeBtn").textContent = enabled ? "Back to Editor" : "Recipient View";
+      $("toggleModeBtn").style.display = enabled ? "none" : "inline-block";
+      $("toggleModeBtn").textContent = "Recipient View";
       $("makeOwnCardBtn").style.display = enabled ? "inline-block" : "none";
       $("bannerNote").textContent = enabled
         ? "You have got a Christmas Card — tap to open!"
