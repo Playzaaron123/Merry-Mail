@@ -786,6 +786,7 @@
 
       <div class="stage-controls">
         <button id="openCloseBtn" type="button" class="primary">Open Card</button>
+        <button id="makeOwnCardBtn" type="button" style="display:none;">Make Your Own Card</button>
         <div class="mobile-view-tabs">
           <button id="showLetterBtn" type="button" class="active-tab">Letter</button>
           <button id="showPhotosBtn" type="button">Photos</button>
@@ -1110,6 +1111,7 @@
     function setRecipientMode(enabled) {
       document.body.classList.toggle("recipient-mode", enabled);
       $("toggleModeBtn").textContent = enabled ? "Back to Editor" : "Recipient View";
+      $("makeOwnCardBtn").style.display = enabled ? "inline-block" : "none";
       $("bannerNote").textContent = enabled
         ? "You have got a Christmas Card — tap to open!"
         : 'Tap the card or click "Open Card" to open your Christmas greeting';
@@ -1119,8 +1121,8 @@
       const ta = document.createElement("textarea");
       ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
       document.body.appendChild(ta); ta.select();
-      try { document.execCommand("copy"); showToast("Copied: You have got a Christmas Card + link!"); }
-      catch { showToast("Share text ready!"); }
+      try { document.execCommand("copy"); showToast("Link copied! Paste just the link to show only the preview card."); }
+      catch { showToast("Share link ready!"); }
       document.body.removeChild(ta);
     }
 
@@ -1153,9 +1155,18 @@
 
     $("toggleModeBtn").addEventListener("click", () => setRecipientMode(!document.body.classList.contains("recipient-mode")));
 
+    $("makeOwnCardBtn").addEventListener("click", () => {
+      if (window.location.hash) {
+        history.replaceState(null, "", window.location.pathname);
+      }
+      setCardOpen(false);
+      setRecipientMode(false);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
     $("copyLinkBtn").addEventListener("click", () => {
       const url = encodeCardToUrl();
-      copyTextFallback(`You have got a Christmas Card\n${url}`);
+      copyTextFallback(url);
     });
 
     $("toggleMusicBtn").addEventListener("click", () => {
