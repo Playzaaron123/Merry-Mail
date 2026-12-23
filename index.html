@@ -3,9 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Marry Mail — You Have Got a Christmas Card</title>
-  <meta property="og:title" content="You have got a Christmas Card" />
-  <meta property="og:description" content="Open your personalized Marry Mail holiday card." />
+  <title>Merry Mail — You Have Got a Christmas Card</title>
+  <meta property="og:title" content="You have got a Christmas Card 🎄" />
+  <meta property="og:description" content="Open the link to unwrap your personalized Merry Mail card." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://playzaaron123.github.io/Merry-Mail/" />
+  <meta property="og:image" content="https://playzaaron123.github.io/Merry-Mail/preview.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="You have got a Christmas Card 🎄" />
+  <meta name="twitter:description" content="Open the link to unwrap your personalized Merry Mail card." />
+  <meta name="twitter:image" content="https://playzaaron123.github.io/Merry-Mail/preview.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Playfair+Display:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -573,7 +580,7 @@
 </head>
 <body>
   <header>
-    <div class="brand">Marry <span>Mail</span></div>
+    <div class="brand">Merry <span>Mail</span></div>
     <div class="header-actions">
       <button id="toggleModeBtn" type="button">Recipient View</button>
       <button class="primary" id="copyLinkBtn" type="button">Copy Share Link</button>
@@ -1163,20 +1170,17 @@
     });
 
     // Init
-    function initMarryMail() {
+    function initMerryMail() {
       loadCardFromHash();
       renderPhotoEditors();
       updateUI();
     }
 
     if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", initMarryMail);
+      document.addEventListener("DOMContentLoaded", initMerryMail);
     } else {
-      initMarryMail();
+      initMerryMail();
     }
-  </script>
-</body>
-</html>
   </script>
 </body>
 </html>
