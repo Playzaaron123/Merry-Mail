@@ -1,0 +1,1351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Marry Mail — You Have Got a Christmas Card</title>
+  <meta property="og:title" content="You have got a Christmas Card" />
+  <meta property="og:description" content="Open your personalized Marry Mail holiday card." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Playfair+Display:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #141c2c;
+      --surface: #1c2430;
+      --surface-2: #243041;
+      --text: #f2e4d1;
+      --muted: #b9b0a2;
+      --accent: #b8860b;
+      --danger: #7a1f2b;
+      --radius: 14px;
+      --book-w: 390px;
+      --book-h: 520px;
+      --transition: 0.78s cubic-bezier(0.22, 0.85, 0.3, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: radial-gradient(circle at top, #1f2d42 0%, #0a1422 72%);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 20px;
+      border-bottom: 1px solid rgba(242, 228, 209, 0.12);
+      background: rgba(10, 20, 34, 0.84);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.4rem;
+      letter-spacing: 0.04em;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand span { color: var(--accent); }
+    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    /* Simulation Bar */
+    .sim-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 10px 20px;
+      background: linear-gradient(90deg, rgba(75, 30, 35, 0.72), rgba(30, 59, 46, 0.72));
+      border-bottom: 1px solid rgba(242, 228, 209, 0.14);
+      font-size: 0.82rem;
+    }
+    .sim-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #f2e4d1;
+    }
+    .sim-pill {
+      background: rgba(184, 134, 11, 0.25);
+      border: 1px solid rgba(242, 228, 209, 0.35);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.74rem;
+      letter-spacing: 0.03em;
+    }
+    .sim-controls { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    button, .btn {
+      font-family: inherit;
+      font-size: 0.83rem;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(242, 228, 209, 0.25);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease, filter 0.15s ease;
+    }
+    button:hover { transform: translateY(-1px); background: #2f3e54; }
+    button.primary {
+      background: linear-gradient(135deg, #b8860b, #8b4e2f);
+      border-color: transparent;
+      color: #fff;
+    }
+    button.primary:hover { filter: brightness(1.08); }
+    button.active-tab {
+      background: #f2e4d1;
+      color: #1c2430;
+      border-color: #f2e4d1;
+    }
+
+    /* Layout */
+    main {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 22px 16px 64px;
+      display: grid;
+      grid-template-columns: 350px 1fr;
+      gap: 28px;
+      align-items: start;
+    }
+    body.recipient-mode main {
+      grid-template-columns: 1fr;
+      justify-items: center;
+    }
+    body.recipient-mode .editor-panel { display: none; }
+
+    /* Editor Sidebar */
+    .editor-panel {
+      background: rgba(28, 36, 48, 0.94);
+      border: 1px solid rgba(242, 228, 209, 0.14);
+      border-radius: var(--radius);
+      padding: 18px;
+      max-height: calc(100vh - 140px);
+      overflow-y: auto;
+      position: sticky;
+      top: 118px;
+    }
+    .panel-section {
+      padding: 14px 0;
+      border-bottom: 1px solid rgba(242, 228, 209, 0.1);
+    }
+    .panel-section:last-child { border-bottom: none; }
+    .panel-section h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1rem;
+      margin-bottom: 10px;
+      color: #e7dfd2;
+    }
+    label.field {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      margin-top: 8px;
+    }
+    input[type="text"], textarea, select {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(242, 228, 209, 0.2);
+      background: #141c2c;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.85rem;
+    }
+    textarea { min-height: 92px; resize: vertical; }
+
+    .swatch-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 7px;
+      margin-top: 6px;
+    }
+    .swatch {
+      height: 28px;
+      border-radius: 7px;
+      border: 2px solid rgba(255,255,255,0.18);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    .swatch:hover { transform: scale(1.08); }
+    .swatch.active { border-color: #fff; box-shadow: 0 0 0 2px var(--accent); }
+
+    .color-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .color-row input[type="color"] {
+      width: 38px;
+      height: 30px;
+      border: none;
+      background: none;
+      cursor: pointer;
+    }
+
+    /* Custom Pattern Pad */
+    .draw-box {
+      margin-top: 10px;
+      background: #0a1422;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(242,228,209,0.16);
+      text-align: center;
+    }
+    #customPatternCanvas {
+      border-radius: 8px;
+      background: #ffffff;
+      cursor: crosshair;
+      touch-action: none;
+    }
+    .draw-actions {
+      display: flex;
+      gap: 6px;
+      justify-content: center;
+      margin-top: 8px;
+    }
+
+    /* Music List */
+    .track-item {
+      background: #141c2c;
+      border: 1px solid rgba(242,228,209,0.12);
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .track-item.active { border-color: var(--accent); background: #212e42; }
+    .track-meta { font-size: 0.8rem; }
+    .track-meta strong { display: block; color: var(--text); }
+    .track-meta span { color: var(--muted); font-size: 0.72rem; }
+    .track-btns { display: flex; gap: 6px; }
+    .track-btns button { padding: 5px 10px; font-size: 0.72rem; }
+
+    /* Photo Slots Editor */
+    .slot-editor {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .slot-card {
+      background: #141c2c;
+      border: 1px solid rgba(242,228,209,0.14);
+      border-radius: 10px;
+      padding: 8px;
+      font-size: 0.74rem;
+    }
+    .slot-card select, .slot-card input[type="file"] {
+      margin-top: 5px;
+      font-size: 0.7rem;
+      width: 100%;
+    }
+
+    /* Stage & Reliable Book Flip */
+    .stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 600px;
+      padding: 12px;
+      perspective: 2200px;
+      width: 100%;
+    }
+    .banner-note {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 1.28rem;
+      color: #f2e4d1;
+      margin-bottom: 14px;
+      text-align: center;
+      min-height: 1.6em;
+    }
+
+    .book-wrapper {
+      position: relative;
+      width: var(--book-w);
+      height: var(--book-h);
+      transition: transform var(--transition);
+      transform-style: preserve-3d;
+    }
+    .book-wrapper.open {
+      transform: translateX(calc(var(--book-w) * 0.5));
+    }
+
+    /* Right Inside Page (Letter) */
+    .page-base-right {
+      position: absolute;
+      inset: 0;
+      background: #f2e4d1;
+      color: #2b1d14;
+      border-radius: 4px 16px 16px 4px;
+      box-shadow: 0 24px 55px rgba(0, 0, 0, 0.55);
+      padding: 24px 24px 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-left: 3px solid rgba(75, 30, 35, 0.25);
+      overflow-y: auto;
+      z-index: 1;
+    }
+    .letter-content-wrap {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    .letter-heading {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.55rem;
+      letter-spacing: 0.08em;
+      color: #4b1e23;
+      text-align: center;
+      margin-bottom: 12px;
+      border-bottom: 1px solid rgba(75, 30, 35, 0.2);
+      padding-bottom: 8px;
+    }
+    .letter-body {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.24rem;
+      line-height: 1.52;
+      white-space: pre-wrap;
+      flex: 1;
+      color: #2a1e18;
+    }
+    .letter-signoff {
+      position: relative;
+      z-index: 2;
+      margin-top: 14px;
+      text-align: right;
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 1.18rem;
+      color: #4b1e23;
+      padding-right: 36px;
+    }
+
+    /* Front Leaf (Rotates around left spine) */
+    .front-leaf {
+      position: absolute;
+      inset: 0;
+      transform-origin: left center;
+      transform-style: preserve-3d;
+      transition: transform var(--transition);
+      z-index: 10;
+      cursor: pointer;
+    }
+    .book-wrapper.open .front-leaf {
+      transform: rotateY(-180deg);
+    }
+
+    .cover-face, .inside-left-face {
+      position: absolute;
+      inset: 0;
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
+      border-radius: 4px 16px 16px 4px;
+      overflow: hidden;
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.5);
+    }
+
+    .cover-face {
+      background-color: #4b1e23;
+      background-size: 140px 140px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      border: 6px solid rgba(255,255,255,0.12);
+      z-index: 2;
+    }
+    .cover-ribbon-v, .cover-ribbon-h, .bow-svg, .cover-badge {
+      pointer-events: none;
+    }
+    .cover-ribbon-v {
+      position: absolute;
+      top: 0; bottom: 0; left: 50%;
+      width: 28px;
+      transform: translateX(-50%);
+      background: #b8860b;
+      box-shadow: 0 0 12px rgba(0,0,0,0.28);
+    }
+    .cover-ribbon-h {
+      position: absolute;
+      left: 0; right: 0; top: 50%;
+      height: 28px;
+      transform: translateY(-50%);
+      background: #b8860b;
+      box-shadow: 0 0 12px rgba(0,0,0,0.28);
+    }
+    .bow-svg {
+      position: relative;
+      z-index: 3;
+      width: 148px;
+      height: 112px;
+      filter: drop-shadow(0 8px 14px rgba(0,0,0,0.35));
+    }
+    .cover-badge {
+      position: relative;
+      z-index: 4;
+      margin-top: 16px;
+      background: rgba(10, 20, 34, 0.78);
+      color: #f2e4d1;
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-family: 'Playfair Display', serif;
+      font-size: 0.95rem;
+      letter-spacing: 0.06em;
+      border: 1px solid rgba(242,228,209,0.35);
+    }
+
+    /* Inside Left Page */
+    .inside-left-face {
+      transform: rotateY(180deg);
+      border-radius: 16px 4px 4px 16px;
+      background: #1e2f25;
+      padding: 16px 16px 52px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-right: 3px solid rgba(0,0,0,0.35);
+      z-index: 1;
+    }
+    .string-lights {
+      display: flex;
+      justify-content: space-around;
+      align-items: flex-start;
+      position: relative;
+      padding-top: 4px;
+      margin-bottom: 10px;
+      pointer-events: none;
+    }
+    .string-lights::before {
+      content: "";
+      position: absolute;
+      top: 5px; left: 4%; right: 4%;
+      height: 2px;
+      background: #1c1c1e;
+      border-radius: 50%;
+    }
+    .bulb {
+      width: 12px;
+      height: 16px;
+      border-radius: 50% 50% 55% 55%;
+      margin-top: 4px;
+      animation: twinkle 2.2s infinite ease-in-out alternate;
+    }
+    .bulb:nth-child(4n+1) { background: #ffdf80; box-shadow: 0 0 12px #ffdf80; animation-delay: 0s; }
+    .bulb:nth-child(4n+2) { background: #ff8c7a; box-shadow: 0 0 12px #ff8c7a; animation-delay: 0.4s; }
+    .bulb:nth-child(4n+3) { background: #a8e6cf; box-shadow: 0 0 12px #a8e6cf; animation-delay: 0.8s; }
+    .bulb:nth-child(4n+4) { background: #f2e4d1; box-shadow: 0 0 12px #f2e4d1; animation-delay: 1.2s; }
+    @keyframes twinkle {
+      from { opacity: 0.55; transform: scale(0.92); }
+      to { opacity: 1; transform: scale(1.08); }
+    }
+
+    .photo-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      flex: 1;
+      align-content: center;
+      position: relative;
+      z-index: 2;
+    }
+    .photo-grid.count-1 { grid-template-columns: 1fr; justify-items: center; }
+    .photo-grid.count-1 .polaroid { width: 82%; max-width: 250px; transform: rotate(-1.5deg); }
+    .photo-grid.count-2 { grid-template-columns: 1fr 1fr; gap: 14px; align-items: center; }
+    .photo-grid.count-3 { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .photo-grid.count-3 .polaroid:nth-child(3) {
+      grid-column: 1 / span 2;
+      justify-self: center;
+      width: 58%;
+      transform: rotate(-1.2deg);
+    }
+    .polaroid {
+      background: #f2e4d1;
+      padding: 6px 6px 18px;
+      border-radius: 3px;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.42);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .polaroid:nth-child(1) { transform: rotate(-2.2deg); }
+    .polaroid:nth-child(2) { transform: rotate(2.1deg); }
+    .polaroid:nth-child(3) { transform: rotate(1.6deg); }
+    .polaroid:nth-child(4) { transform: rotate(-1.8deg); }
+    .polaroid img {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      border-radius: 2px;
+      background: #2c2a29;
+    }
+    .polaroid span {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 0.8rem;
+      color: #4b1e23;
+      margin-top: 4px;
+    }
+
+    /* Stickers (strictly pointer-events: none) */
+    .sticker {
+      position: absolute;
+      pointer-events: none;
+      z-index: 3;
+      filter: drop-shadow(0 3px 6px rgba(0,0,0,0.25));
+    }
+    .sticker-left-santa { bottom: 6px; left: 8px; width: 44px; height: 44px; }
+    .sticker-left-reindeer { bottom: 6px; right: 8px; width: 44px; height: 44px; }
+    .sticker-left-holly { top: 28px; left: 6px; width: 30px; height: 30px; }
+    .sticker-left-star { top: 30px; right: 10px; width: 22px; height: 22px; }
+    .sticker-right-garland {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      margin: -8px 0 6px;
+      pointer-events: none;
+    }
+    .sticker-right-reindeer { top: 10px; right: 10px; width: 38px; height: 38px; }
+    .sticker-right-santa { bottom: 8px; left: 10px; width: 40px; height: 40px; }
+    .sticker-right-cane { top: 12px; left: 12px; width: 26px; height: 36px; transform: rotate(-14deg); }
+    .sticker-right-holly { bottom: 10px; right: 12px; width: 32px; height: 32px; }
+    .sticker-right-flake { top: 52px; right: 14px; width: 18px; height: 18px; opacity: 0.7; }
+
+    .stage-controls {
+      display: flex;
+      gap: 10px;
+      margin-top: 22px;
+      flex-wrap: wrap;
+      justify-content: center;
+      position: relative;
+      z-index: 25;
+    }
+
+    /* Audio & Mini YouTube Dock */
+    .yt-dock {
+      margin-top: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      background: rgba(28,36,48,0.94);
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(242,228,209,0.2);
+      box-shadow: 0 12px 30px rgba(0,0,0,0.38);
+      font-size: 0.82rem;
+      width: min(320px, 92vw);
+    }
+    .yt-dock-header {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    #ytContainer {
+      width: 280px;
+      height: 150px;
+      max-width: 100%;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #0a1422;
+      border: 1px solid rgba(242,228,209,0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      font-size: 0.76rem;
+      text-align: center;
+      padding: 8px;
+    }
+    #ytContainer iframe { width: 100%; height: 100%; border: 0; }
+
+    /* Tightened Mobile Book Animation & Page Switcher */
+    .mobile-view-tabs { display: none; }
+    @media (max-width: 960px) {
+      main { grid-template-columns: 1fr; }
+      .editor-panel { position: static; max-height: none; order: 2; }
+      .stage { order: 1; min-height: 460px; padding: 8px 0; perspective: 1400px; }
+      :root {
+        --book-w: min(88vw, 350px);
+        --book-h: min(116vw, 460px);
+        --transition: 0.62s cubic-bezier(0.25, 0.85, 0.35, 1);
+      }
+      .book-wrapper.open { transform: translateX(0) scale(0.98); }
+      .book-wrapper.open .front-leaf { transform: rotateY(-180deg); opacity: 0; pointer-events: none; }
+      .book-wrapper.open.mobile-photos .front-leaf { opacity: 1; pointer-events: auto; transform: rotateY(0deg); z-index: 20; }
+      .book-wrapper.open.mobile-photos .inside-left-face { transform: rotateY(0deg); z-index: 21; }
+      .book-wrapper.open.mobile-photos .cover-face { opacity: 0; pointer-events: none; }
+      .mobile-view-tabs { display: flex; gap: 8px; }
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1f3b2e;
+      color: #f2e4d1;
+      padding: 10px 18px;
+      border-radius: 999px;
+      border: 1px solid rgba(242,228,209,0.28);
+      font-size: 0.85rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      z-index: 120;
+      white-space: nowrap;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">Marry <span>Mail</span></div>
+    <div class="header-actions">
+      <button id="toggleModeBtn" type="button">Recipient View</button>
+      <button class="primary" id="copyLinkBtn" type="button">Copy Share Link</button>
+    </div>
+  </header>
+
+  <!-- Interactive Simulation Bar -->
+  <div class="sim-bar" role="region" aria-label="Card Simulation Controls">
+    <div class="sim-status">
+      <span class="sim-pill" id="simBadge">EDITOR MODE</span>
+      <span id="simStatusText">Customize your card, then simulate receiving the link.</span>
+    </div>
+    <div class="sim-controls">
+      <button id="simReceiveBtn" type="button" class="primary">Simulate Link: "You have got a Christmas Card"</button>
+      <button id="simChimeBtn" type="button">Toggle Holiday Chime</button>
+      <button id="simResetBtn" type="button">Reset Editor</button>
+    </div>
+  </div>
+
+  <main>
+    <!-- Customizer Panel -->
+    <aside class="editor-panel">
+      <div class="panel-section">
+        <h3>1. Card Cover Color (19 Swatches)</h3>
+        <div class="swatch-grid" id="cardSwatches"></div>
+        <div class="color-row">
+          <input type="color" id="cardColorPicker" value="#4B1E23" />
+          <span style="font-size:0.78rem;color:var(--muted)">Custom card color</span>
+        </div>
+      </div>
+
+      <div class="panel-section">
+        <h3>2. Bow &amp; Ribbon Color</h3>
+        <div class="swatch-grid" id="bowSwatches"></div>
+        <div class="color-row">
+          <input type="color" id="bowColorPicker" value="#B8860B" />
+          <span style="font-size:0.78rem;color:var(--muted)">Custom bow color</span>
+        </div>
+      </div>
+
+      <div class="panel-section">
+        <h3>3. Front Cover Pattern</h3>
+        <label class="field" for="patternSelect">Pattern style</label>
+        <select id="patternSelect">
+          <option value="none">Solid (No Pattern)</option>
+          <option value="lines">Lines (1 color)</option>
+          <option value="stripes">Diagonal Stripes (1 color)</option>
+          <option value="boxes">Boxes / Checkered (2 colors)</option>
+          <option value="cheetah">Cheetah Print (2 colors)</option>
+          <option value="polka">Polka Dots (2 colors)</option>
+          <option value="diamond">Diamond / Argyle (2 colors)</option>
+          <option value="snowflakes">Snowflakes (1 color)</option>
+          <option value="custom">Draw Your Own Pattern</option>
+        </select>
+
+        <div class="color-row">
+          <input type="color" id="patternColor1" value="#B8860B" />
+          <span style="font-size:0.78rem;color:var(--muted)">Primary pattern color</span>
+        </div>
+        <div class="color-row" id="patternColor2Row">
+          <input type="color" id="patternColor2" value="#4B1E23" />
+          <span style="font-size:0.78rem;color:var(--muted)">Secondary pattern color</span>
+        </div>
+
+        <div class="draw-box" id="customDrawBox" style="display:none;">
+          <canvas id="customPatternCanvas" width="120" height="120"></canvas>
+          <div class="draw-actions">
+            <button id="clearCanvasBtn" type="button">Clear</button>
+            <button id="applyCustomBtn" type="button" class="primary">Use Pattern</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-section">
+        <h3>4. Left Page Photos (1–4)</h3>
+        <label class="field" for="photoCountSelect">Number of photos</label>
+        <select id="photoCountSelect">
+          <option value="1">1 Photo (Centered)</option>
+          <option value="2">2 Photos (Side-by-side)</option>
+          <option value="3">3 Photos (2 top, 1 centered)</option>
+          <option value="4" selected>4 Photos (2×2 grid)</option>
+        </select>
+        <div class="slot-editor" id="photoSlotEditor"></div>
+      </div>
+
+      <div class="panel-section">
+        <h3>5. Letter Message</h3>
+        <label class="field" for="senderInput">From (Sender)</label>
+        <input type="text" id="senderInput" value="Aaron" />
+        <label class="field" for="receiverInput">To (Receiver)</label>
+        <input type="text" id="receiverInput" value="Maya" />
+        <label class="field" for="messageInput">Message</label>
+        <textarea id="messageInput">Wishing you warmth, laughter, and cozy moments this holiday season. Thank you for being such a wonderful part of my year!</textarea>
+      </div>
+
+      <div class="panel-section">
+        <h3>6. Background Music (HTML5 Audio)</h3>
+        <p style="font-size:0.74rem;color:var(--muted);margin-bottom:8px;">
+          In the preview sandbox, upload your local <code>.mp3</code> below to hear it right away (or drop files right next to <code>index.html</code> on GitHub Pages).
+        </p>
+        <div id="musicList"></div>
+      </div>
+    </aside>
+
+    <!-- Interactive Card Stage -->
+    <section class="stage">
+      <div class="banner-note" id="bannerNote">Tap the card or click "Open Card" to open your Christmas greeting</div>
+
+      <div class="book-wrapper" id="bookWrapper">
+        <!-- Right Inside Page (Letter) -->
+        <div class="page-base-right">
+          <svg class="sticker sticker-right-cane" viewBox="0 0 40 56" aria-hidden="true">
+            <path d="M24 50 V18 C24 8 10 8 10 18" fill="none" stroke="#f2e4d1" stroke-width="7" stroke-linecap="round"/>
+            <path d="M24 44 V18 C24 10 12 10 12 18" fill="none" stroke="#7a1f2b" stroke-width="7" stroke-dasharray="6 6" stroke-linecap="round"/>
+          </svg>
+          <svg class="sticker sticker-right-reindeer" viewBox="0 0 64 64" aria-hidden="true">
+            <path d="M18 22 L10 8 M14 15 L6 14 M46 22 L54 8 M50 15 L58 14" stroke="#5c3a21" stroke-width="3.5" stroke-linecap="round"/>
+            <ellipse cx="18" cy="27" rx="7" ry="4" transform="rotate(-20 18 27)" fill="#8b5a2b"/>
+            <ellipse cx="46" cy="27" rx="7" ry="4" transform="rotate(20 46 27)" fill="#8b5a2b"/>
+            <circle cx="32" cy="36" r="16" fill="#a66d3b"/>
+            <ellipse cx="32" cy="42" rx="9" ry="7" fill="#d9a77a"/>
+            <circle cx="26" cy="32" r="2.2" fill="#1c1c1e"/>
+            <circle cx="38" cy="32" r="2.2" fill="#1c1c1e"/>
+            <circle cx="32" cy="41" r="4" fill="#c0262c"/>
+          </svg>
+          <svg class="sticker sticker-right-flake" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9L4.9 19.1" stroke="#b8860b" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          <svg class="sticker sticker-right-santa" viewBox="0 0 64 64" aria-hidden="true">
+            <path d="M14 28 C14 12 32 6 48 24 L50 28 Z" fill="#a31d24"/>
+            <circle cx="50" cy="23" r="5" fill="#f9f5ee"/>
+            <rect x="12" y="24" width="38" height="8" rx="4" fill="#f9f5ee"/>
+            <circle cx="31" cy="38" r="13" fill="#f7c8a8"/>
+            <path d="M16 38 C16 54 46 54 46 38 C40 43 22 43 16 38 Z" fill="#f9f5ee"/>
+            <circle cx="26" cy="36" r="2" fill="#1c1c1e"/>
+            <circle cx="36" cy="36" r="2" fill="#1c1c1e"/>
+          </svg>
+          <svg class="sticker sticker-right-holly" viewBox="0 0 48 48" aria-hidden="true">
+            <path d="M24 26 C12 22 6 12 10 8 C16 10 22 14 24 26 Z" fill="#1f5e3b"/>
+            <path d="M24 26 C36 22 42 12 38 8 C32 10 26 14 24 26 Z" fill="#1f5e3b"/>
+            <circle cx="21" cy="28" r="4" fill="#b31b24"/>
+            <circle cx="27" cy="28" r="4" fill="#b31b24"/>
+            <circle cx="24" cy="23" r="4" fill="#d12a34"/>
+          </svg>
+
+          <div class="letter-content-wrap">
+            <div class="sticker-right-garland" aria-hidden="true">
+              <svg width="200" height="22" viewBox="0 0 200 22">
+                <path d="M4 6 Q100 20 196 6" fill="none" stroke="#1f3b2e" stroke-width="2"/>
+                <circle cx="36" cy="11" r="4" fill="#ffdf80"/>
+                <circle cx="72" cy="13" r="4" fill="#c0262c"/>
+                <circle cx="100" cy="14" r="4" fill="#1f3b2e"/>
+                <circle cx="128" cy="13" r="4" fill="#c0262c"/>
+                <circle cx="164" cy="11" r="4" fill="#ffdf80"/>
+              </svg>
+        <div id="ytContainer" style="height:auto;min-height:48px;padding:10px;">Pick a song to preview. Uses local <code>*.mp3</code> next to <code>index.html</code> with a built-in chime fallback.</div>
+      </div>
+            <div class="letter-heading">MERRY CHRISTMAS</div>
+            <div style="font-family:'Cormorant Garamond',serif;font-size:1.15rem;margin-bottom:8px;color:#4b1e23;">
+              Dear <span id="displayReceiver">Maya</span>,
+            </div>
+            <div class="letter-body" id="displayMessage"></div>
+          </div>
+          <div class="letter-signoff">— <span id="displaySender">Aaron</span></div>
+        </div>
+
+        <!-- Front Leaf (Cover + Inside Left Photos) -->
+        <div class="front-leaf" id="frontLeaf">
+          <div class="cover-face" id="coverFace">
+            <div class="cover-ribbon-v" id="ribbonV"></div>
+            <div class="cover-ribbon-h" id="ribbonH"></div>
+            <svg class="bow-svg" viewBox="0 0 180 130" aria-hidden="true">
+              <path id="bowLeftTail" d="M88 68 C70 92, 52 108, 36 120 L58 118 L70 100 L90 74 Z" fill="#b8860b" />
+              <path id="bowRightTail" d="M92 68 C110 92, 128 108, 144 120 L122 118 L110 100 L90 74 Z" fill="#b8860b" />
+              <path id="bowLeftLoop" d="M88 60 C55 18, 12 22, 16 58 C20 92, 66 78, 88 64 Z" fill="#b8860b" stroke="rgba(0,0,0,0.22)" stroke-width="2" />
+              <path id="bowRightLoop" d="M92 60 C125 18, 168 22, 164 58 C160 92, 114 78, 92 64 Z" fill="#b8860b" stroke="rgba(0,0,0,0.22)" stroke-width="2" />
+              <circle id="bowKnot" cx="90" cy="63" r="14" fill="#b8860b" stroke="rgba(0,0,0,0.28)" stroke-width="2" />
+            </svg>
+            <div class="cover-badge">Tap to Open</div>
+          </div>
+
+          <div class="inside-left-face" id="insideLeftFace">
+            <div class="string-lights" aria-hidden="true">
+              <div class="bulb"></div><div class="bulb"></div><div class="bulb"></div><div class="bulb"></div>
+              <div class="bulb"></div><div class="bulb"></div><div class="bulb"></div><div class="bulb"></div>
+            </div>
+            <svg class="sticker sticker-left-holly" viewBox="0 0 48 48" aria-hidden="true">
+              <path d="M24 26 C12 22 6 12 10 8 C16 10 22 14 24 26 Z" fill="#2e7d52"/>
+              <path d="M24 26 C36 22 42 12 38 8 C32 10 26 14 24 26 Z" fill="#2e7d52"/>
+              <circle cx="21" cy="28" r="4" fill="#c0262c"/>
+              <circle cx="27" cy="28" r="4" fill="#c0262c"/>
+              <circle cx="24" cy="23" r="4" fill="#e03a43"/>
+            </svg>
+            <svg class="sticker sticker-left-star" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 2l2.9 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14l-5-4.87 7.1-1.01L12 2z" fill="#ffdf80"/>
+            </svg>
+            <div class="photo-grid" id="photoGrid"></div>
+            <svg class="sticker sticker-left-santa" viewBox="0 0 64 64" aria-hidden="true">
+              <path d="M14 28 C14 12 32 6 48 24 L50 28 Z" fill="#c0262c"/>
+              <circle cx="50" cy="23" r="5" fill="#f9f5ee"/>
+              <rect x="12" y="24" width="38" height="8" rx="4" fill="#f9f5ee"/>
+              <circle cx="31" cy="38" r="13" fill="#f7c8a8"/>
+              <path d="M16 38 C16 54 46 54 46 38 C40 43 22 43 16 38 Z" fill="#f9f5ee"/>
+              <circle cx="26" cy="36" r="2" fill="#1c1c1e"/>
+              <circle cx="36" cy="36" r="2" fill="#1c1c1e"/>
+            </svg>
+            <svg class="sticker sticker-left-reindeer" viewBox="0 0 64 64" aria-hidden="true">
+              <path d="M18 22 L10 8 M14 15 L6 14 M46 22 L54 8 M50 15 L58 14" stroke="#d9a77a" stroke-width="3.5" stroke-linecap="round"/>
+              <ellipse cx="18" cy="27" rx="7" ry="4" transform="rotate(-20 18 27)" fill="#8b5a2b"/>
+              <ellipse cx="46" cy="27" rx="7" ry="4" transform="rotate(20 46 27)" fill="#8b5a2b"/>
+              <circle cx="32" cy="36" r="16" fill="#a66d3b"/>
+              <ellipse cx="32" cy="42" rx="9" ry="7" fill="#d9a77a"/>
+              <circle cx="26" cy="32" r="2.2" fill="#1c1c1e"/>
+              <circle cx="38" cy="32" r="2.2" fill="#1c1c1e"/>
+              <circle cx="32" cy="41" r="4" fill="#e03a43"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="stage-controls">
+        <button id="openCloseBtn" type="button" class="primary">Open Card</button>
+        <div class="mobile-view-tabs">
+          <button id="showLetterBtn" type="button" class="active-tab">Letter</button>
+          <button id="showPhotosBtn" type="button">Photos</button>
+        </div>
+      </div>
+
+      <div class="yt-dock">
+        <div class="yt-dock-header">
+          <span id="nowPlayingLabel">No music selected</span>
+          <button id="toggleMusicBtn" type="button" style="display:none;padding:4px 10px;font-size:0.74rem;">Play / Pause</button>
+        </div>
+        <div id="ytContainer" style="height:auto;min-height:48px;padding:10px;">Pick a song to preview. Uses local <code>audio/*.mp3</code> with a built-in chime fallback.</div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast">Copied!</div>
+
+  <script>
+    const PALETTE_COLORS = [
+      { name: "Bone", hex: "#E6E0D6" }, { name: "Merlot", hex: "#4B1E23" },
+      { name: "Olive", hex: "#6B6F4E" }, { name: "Midnight Blue", hex: "#1C2430" },
+      { name: "Tobacco", hex: "#8A5A2B" }, { name: "Vampire Red", hex: "#6F0D1B" },
+      { name: "Total Eclipse", hex: "#0A1422" }, { name: "Ultramarine Green", hex: "#0F3D34" },
+      { name: "Rich Gold", hex: "#B8860B" }, { name: "Anthracite Black", hex: "#1C1C1E" },
+      { name: "Burgundy", hex: "#4B2328" }, { name: "Cream", hex: "#E7DFD2" },
+      { name: "Deep Green", hex: "#1E2F25" }, { name: "Navy", hex: "#141C2C" },
+      { name: "Brown", hex: "#3C2A20" }, { name: "Evergreen", hex: "#1F3B2E" },
+      { name: "Cranberry", hex: "#7A1F2B" }, { name: "Vanilla Cream", hex: "#F2E4D1" },
+      { name: "Cinnamon", hex: "#8B4E2F" }
+    ];
+
+    const PRESET_IMAGES = [
+      { id: "cozy-tree", label: "Cozy Tree", filename: "preset-cozy-tree.jpg", fallback: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Crect width='300' height='300' fill='%231F3B2E'/%3E%3Cpolygon points='150,45 75,205 225,205' fill='%230F3D34'/%3E%3Crect x='135' y='205' width='30' height='45' fill='%238A5A2B'/%3E%3Ccircle cx='150' cy='45' r='12' fill='%23B8860B'/%3E%3Ctext x='150' y='280' fill='%23F2E4D1' font-family='serif' font-size='18' text-anchor='middle'%3ECozy Tree%3C/text%3E%3C/svg%3E" },
+      { id: "winter-cabin", label: "Winter Cabin", filename: "preset-winter-cabin.jpg", fallback: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Crect width='300' height='300' fill='%23141C2C'/%3E%3Crect x='75' y='135' width='150' height='95' fill='%238B4E2F'/%3E%3Cpolygon points='60,140 150,70 240,140' fill='%23E6E0D6'/%3E%3Crect x='130' y='175' width='40' height='55' fill='%23B8860B'/%3E%3Ctext x='150' y='275' fill='%23F2E4D1' font-family='serif' font-size='18' text-anchor='middle'%3EWinter Cabin%3C/text%3E%3C/svg%3E" },
+      { id: "hot-cocoa", label: "Hot Cocoa", filename: "preset-hot-cocoa.jpg", fallback: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Crect width='300' height='300' fill='%234B1E23'/%3E%3Crect x='95' y='115' width='110' height='105' rx='18' fill='%23F2E4D1'/%3E%3Ccircle cx='215' cy='162' r='22' fill='none' stroke='%23F2E4D1' stroke-width='12'/%3E%3Cellipse cx='150' cy='125' rx='46' ry='14' fill='%233C2A20'/%3E%3Ctext x='150' y='275' fill='%23F2E4D1' font-family='serif' font-size='18' text-anchor='middle'%3EHot Cocoa%3C/text%3E%3C/svg%3E" },
+      { id: "gold-ornament", label: "Gold Ornament", filename: "preset-gold-ornament.jpg", fallback: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Crect width='300' height='300' fill='%231C2430'/%3E%3Crect x='138' y='62' width='24' height='22' fill='%23E7DFD2'/%3E%3Ccircle cx='150' cy='155' r='72' fill='%23B8860B'/%3E%3Ccircle cx='126' cy='132' r='16' fill='%23F2E4D1' opacity='0.35'/%3E%3Ctext x='150' y='275' fill='%23F2E4D1' font-family='serif' font-size='18' text-anchor='middle'%3EOrnament%3C/text%3E%3C/svg%3E" }
+    ];
+
+    const MUSIC_TRACKS = [
+      { id: "last-christmas", title: "Last Christmas", src: "last-christmas.mp3" },
+      { id: "all-i-want", title: "All I Want for Christmas Is You", src: "all-i-want-for-christmas-is-you.mp3" },
+      { id: "rockin-around", title: "Rockin' Around the Christmas Tree", src: "rockin-around-the-christmas-tree.mp3" }
+    ];
+
+    const MUSIC_TRACKS = [
+      { id: "last-christmas", title: "Last Christmas", src: "audio/last-christmas.mp3" },
+      { id: "all-i-want", title: "All I Want for Christmas Is You", src: "audio/all-i-want-for-christmas-is-you.mp3" },
+      { id: "rockin-around", title: "Rockin' Around the Christmas Tree", src: "audio/rockin-around-the-christmas-tree.mp3" }
+    ];
+
+    const PatternEngine = {
+      singleColorPatterns: new Set(["lines", "stripes", "snowflakes"]),
+      needsSecondary(type) {
+        return !this.singleColorPatterns.has(type) && type !== "none" && type !== "custom";
+      },
+      renderDataUrl(type, c1, c2, customDataUrl = "") {
+        if (type === "none") return "";
+        if (type === "custom") return customDataUrl || "";
+        const canvas = document.createElement("canvas");
+        canvas.width = 140; canvas.height = 140;
+        const ctx = canvas.getContext("2d");
+
+        if (type === "lines") {
+          ctx.strokeStyle = c1; ctx.lineWidth = 5;
+          for (let y = 14; y < 140; y += 28) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(140, y); ctx.stroke(); }
+        } else if (type === "stripes") {
+          ctx.strokeStyle = c1; ctx.lineWidth = 10;
+          for (let i = -140; i < 280; i += 35) { ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i + 140, 140); ctx.stroke(); }
+        } else if (type === "boxes") {
+          const size = 35;
+          for (let y = 0; y < 140; y += size) for (let x = 0; x < 140; x += size) {
+            ctx.fillStyle = ((x / size + y / size) % 2 === 0) ? c1 : c2;
+            ctx.fillRect(x, y, size, size);
+          }
+        } else if (type === "cheetah") {
+          ctx.fillStyle = c2; ctx.fillRect(0, 0, 140, 140);
+          [[24,26,12],[95,24,10],[62,62,14],[116,86,11],[26,108,13],[78,118,10]].forEach(([x,y,r]) => {
+            ctx.fillStyle = c1; ctx.beginPath(); ctx.ellipse(x, y, r, r*0.72, 0.4, 0, Math.PI*2); ctx.fill();
+            ctx.strokeStyle = "#1c1c1e"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y, r+2, 0.2, Math.PI*1.65); ctx.stroke();
+          });
+        } else if (type === "polka") {
+          ctx.fillStyle = c2; ctx.fillRect(0, 0, 140, 140);
+          ctx.fillStyle = c1;
+          [[35,35],[105,35],[70,105],[0,105],[140,105]].forEach(([x,y]) => { ctx.beginPath(); ctx.arc(x, y, 14, 0, Math.PI*2); ctx.fill(); });
+        } else if (type === "diamond") {
+          ctx.fillStyle = c2; ctx.fillRect(0, 0, 140, 140);
+          ctx.fillStyle = c1;
+          ctx.beginPath(); ctx.moveTo(70,0); ctx.lineTo(140,70); ctx.lineTo(70,140); ctx.lineTo(0,70); ctx.closePath(); ctx.fill();
+        } else if (type === "snowflakes") {
+          ctx.strokeStyle = c1; ctx.lineWidth = 2.5;
+          [[35,35,16],[105,105,18]].forEach(([cx,cy,r]) => {
+            for (let a = 0; a < 6; a++) {
+              const rad = (a * Math.PI) / 3;
+              ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(rad)*r, cy + Math.sin(rad)*r); ctx.stroke();
+            }
+          });
+        }
+        return canvas.toDataURL("image/png");
+      }
+    };
+
+    const defaultState = () => ({
+      cardColor: "#4B1E23", bowColor: "#B8860B", patternType: "none",
+      patternColor1: "#B8860B", patternColor2: "#4B1E23", customPatternData: "",
+      sender: "Aaron", receiver: "Maya",
+      message: "Wishing you warmth, laughter, and cozy moments this holiday season. Thank you for being such a wonderful part of my year!",
+      musicId: "last-christmas", photoCount: 4,
+      photos: PRESET_IMAGES.map(p => ({ src: p.fallback, presetId: p.id, label: p.label }))
+    });
+
+    let state = defaultState();
+    let isCardOpen = false;
+    let activeTrackId = "";
+    const cardAudio = new Audio();
+    cardAudio.loop = true;
+    cardAudio.preload = "metadata";
+    const $ = (id) => document.getElementById(id);
+
+    /* Web Audio Synthesized Holiday Chime Fallback */
+    const HolidayChime = {
+      ctx: null,
+      timer: null,
+      playing: false,
+      notes: [
+        [659.25, 260], [659.25, 260], [659.25, 520],
+        [659.25, 260], [659.25, 260], [659.25, 520],
+        [659.25, 260], [783.99, 260], [523.25, 260], [587.33, 260], [659.25, 780]
+      ],
+      step: 0,
+      start() {
+        if (this.playing) return;
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        if (!this.ctx) this.ctx = new AudioCtx();
+        if (this.ctx.state === "suspended") this.ctx.resume();
+        this.playing = true;
+        this.step = 0;
+        const playNext = () => {
+          if (!this.playing || !this.ctx) return;
+          const [freq, dur] = this.notes[this.step % this.notes.length];
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.001, this.ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.09, this.ctx.currentTime + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.0001, this.ctx.currentTime + (dur / 1000) * 0.92);
+          osc.connect(gain); gain.connect(this.ctx.destination);
+          osc.start(); osc.stop(this.ctx.currentTime + dur / 1000);
+          this.step++;
+          this.timer = setTimeout(playNext, dur);
+        };
+        playNext();
+        $("simChimeBtn").textContent = "Stop Holiday Chime";
+      },
+      stop() {
+        this.playing = false;
+        if (this.timer) { clearTimeout(this.timer); this.timer = null; }
+        $("simChimeBtn").textContent = "Toggle Holiday Chime";
+      },
+      toggle() { this.playing ? this.stop() : this.start(); }
+    };
+
+    function showToast(msg) {
+      const t = $("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2600);
+    }
+
+    function setCardOpen(open) {
+      isCardOpen = open;
+      const book = $("bookWrapper");
+      book.classList.toggle("open", isCardOpen);
+      if (!isCardOpen) {
+        book.classList.remove("mobile-photos");
+        $("showLetterBtn").classList.add("active-tab");
+        $("showPhotosBtn").classList.remove("active-tab");
+      } else if (state.musicId && activeTrackId !== state.musicId) {
+        playTrack(state.musicId, true);
+      }
+      $("openCloseBtn").textContent = isCardOpen ? "Close Card" : "Open Card";
+    }
+
+    function buildSwatches(containerId, targetKey, pickerId) {
+      const el = $(containerId);
+      el.innerHTML = "";
+      PALETTE_COLORS.forEach(c => {
+        const div = document.createElement("div");
+        div.className = "swatch" + (state[targetKey].toLowerCase() === c.hex.toLowerCase() ? " active" : "");
+        div.style.backgroundColor = c.hex;
+        div.title = `${c.name} (${c.hex})`;
+        div.onclick = () => { state[targetKey] = c.hex; $(pickerId).value = c.hex; updateUI(); };
+        el.appendChild(div);
+      });
+    }
+
+    function updateUI() {
+      const cover = $("coverFace");
+      cover.style.backgroundColor = state.cardColor;
+      const patternUrl = PatternEngine.renderDataUrl(state.patternType, state.patternColor1, state.patternColor2, state.customPatternData);
+      cover.style.backgroundImage = patternUrl ? `url("${patternUrl}")` : "none";
+
+      $("patternColor2Row").style.display = PatternEngine.needsSecondary(state.patternType) ? "flex" : "none";
+      $("customDrawBox").style.display = state.patternType === "custom" ? "block" : "none";
+
+      ["ribbonV", "ribbonH"].forEach(id => $(id).style.background = state.bowColor);
+      ["bowLeftTail", "bowRightTail", "bowLeftLoop", "bowRightLoop", "bowKnot"].forEach(id => $(id).setAttribute("fill", state.bowColor));
+
+      $("displaySender").textContent = state.sender || "Aaron";
+      $("displayReceiver").textContent = state.receiver || "Maya";
+      $("displayMessage").textContent = state.message || "";
+
+      $("photoCountSelect").value = String(state.photoCount);
+      const grid = $("photoGrid");
+      grid.className = `photo-grid count-${state.photoCount}`;
+      grid.innerHTML = "";
+      state.photos.slice(0, state.photoCount).forEach((p, idx) => {
+        const card = document.createElement("div");
+        card.className = "polaroid";
+        card.innerHTML = `<img src="${p.src}" alt="Memory ${idx + 1}" /><span>${p.label || "Memory " + (idx + 1)}</span>`;
+        grid.appendChild(card);
+      });
+
+      buildSwatches("cardSwatches", "cardColor", "cardColorPicker");
+      buildSwatches("bowSwatches", "bowColor", "bowColorPicker");
+      renderMusicList();
+    }
+
+    function renderPhotoEditors() {
+      const container = $("photoSlotEditor");
+      container.innerHTML = "";
+      state.photos.slice(0, state.photoCount).forEach((p, i) => {
+        const box = document.createElement("div");
+        box.className = "slot-card";
+        const options = PRESET_IMAGES.map(pr =>
+          `<option value="${pr.id}" ${p.presetId === pr.id ? "selected" : ""}>${pr.label}</option>`
+        ).join("");
+        box.innerHTML = `
+          <strong>Slot ${i + 1}</strong>
+          <select data-idx="${i}">${options}<option value="upload" ${p.presetId === "upload" ? "selected" : ""}>Custom Upload</option></select>
+          <input type="file" accept="image/*" data-file-idx="${i}" />
+        `;
+        box.querySelector("select").onchange = (e) => {
+          const found = PRESET_IMAGES.find(x => x.id === e.target.value);
+          if (found) {
+            state.photos[i] = { src: found.fallback, presetId: found.id, label: found.label };
+            updateUI();
+          }
+        };
+        box.querySelector("input[type=file]").onchange = (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            state.photos[i] = { src: reader.result, presetId: "upload", label: file.name.slice(0, 12) };
+            updateUI();
+          };
+          reader.readAsDataURL(file);
+        };
+        container.appendChild(box);
+      });
+    }
+
+    function playTrack(trackId, shouldAutoplay = true) {
+      const track = MUSIC_TRACKS.find(t => t.id === trackId);
+      if (!track) return;
+
+      activeTrackId = track.id;
+      cardAudio.src = track.src;
+      $("nowPlayingLabel").textContent = `Track: ${track.title}`;
+      $("toggleMusicBtn").style.display = "inline-block";
+      $("toggleMusicBtn").textContent = "Pause";
+      $("ytContainer").innerHTML = `<div style="width:100%;">
+        <strong style="color:#f2e4d1;display:block;margin-bottom:4px;">${track.title}</strong>
+        <span style="font-size:0.72rem;color:#b9b0a2;">Source: ${track.src}</span>
+      </div>`;
+
+      if (shouldAutoplay) {
+        cardAudio.play().then(() => {
+          HolidayChime.stop();
+          $("nowPlayingLabel").textContent = `Playing: ${track.title}`;
+          $("toggleMusicBtn").textContent = "Pause";
+        }).catch(() => {
+          HolidayChime.start();
+          $("nowPlayingLabel").textContent = `Chime fallback: ${track.title}`;
+          $("toggleMusicBtn").textContent = "Pause";
+          $("ytContainer").innerHTML = `<div style="width:100%;">
+            <strong style="color:#f2e4d1;display:block;margin-bottom:4px;">${track.title}</strong>
+            <span style="font-size:0.72rem;color:#ffdf80;">Local MP3 not found in preview — playing built-in chime fallback.</span>
+          </div>`;
+        });
+      }
+    }
+
+    function renderMusicList() {
+      const el = $("musicList");
+      el.innerHTML = "";
+      MUSIC_TRACKS.forEach(t => {
+        const row = document.createElement("div");
+        row.className = "track-item" + (state.musicId === t.id ? " active" : "");
+        row.style.flexDirection = "column";
+        row.style.alignItems = "stretch";
+        row.innerHTML = `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <div class="track-meta"><strong>${t.title}</strong><span>${t.customName || t.src}</span></div>
+            <div class="track-btns">
+              <button type="button" data-preview="${t.id}">Listen</button>
+              <button type="button" class="${state.musicId === t.id ? "primary" : ""}" data-select="${t.id}">${state.musicId === t.id ? "Selected" : "Select"}</button>
+            </div>
+          </div>
+          <label style="font-size:0.7rem;color:var(--muted);margin-top:6px;cursor:pointer;">
+            Load MP3 for preview:
+            <input type="file" accept="audio/*" data-audio-upload="${t.id}" style="font-size:0.7rem;margin-top:2px;width:100%;" />
+          </label>
+        `;
+        row.querySelector("[data-preview]").onclick = () => { playTrack(t.id, true); showToast(`Previewing: ${t.title}`); };
+        row.querySelector("[data-select]").onclick = () => {
+          state.musicId = state.musicId === t.id ? "" : t.id;
+          if (state.musicId) {
+            playTrack(state.musicId, true);
+          } else {
+            cardAudio.pause();
+            HolidayChime.stop();
+            activeTrackId = "";
+            $("nowPlayingLabel").textContent = "No music selected";
+            $("toggleMusicBtn").style.display = "none";
+            $("ytContainer").textContent = "Pick a song to preview.";
+          }
+          renderMusicList();
+        };
+        row.querySelector("[data-audio-upload]").onchange = (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          t.src = URL.createObjectURL(file);
+          t.customName = `Loaded: ${file.name}`;
+          state.musicId = t.id;
+          playTrack(t.id, true);
+          renderMusicList();
+          showToast(`Loaded ${file.name}!`);
+        };
+        el.appendChild(row);
+      });
+    }
+
+    /* Custom Pattern Canvas */
+    const drawCanvas = $("customPatternCanvas");
+    const dCtx = drawCanvas.getContext("2d");
+    let drawing = false;
+    function getPos(e) { const r = drawCanvas.getBoundingClientRect(); const pt = e.touches ? e.touches[0] : e; return { x: pt.clientX - r.left, y: pt.clientY - r.top }; }
+    drawCanvas.addEventListener("pointerdown", e => { drawing = true; const p = getPos(e); dCtx.beginPath(); dCtx.moveTo(p.x, p.y); });
+    drawCanvas.addEventListener("pointermove", e => { if (!drawing) return; const p = getPos(e); dCtx.strokeStyle = state.patternColor1; dCtx.lineWidth = 4; dCtx.lineCap = "round"; dCtx.lineTo(p.x, p.y); dCtx.stroke(); });
+    window.addEventListener("pointerup", () => drawing = false);
+    $("clearCanvasBtn").onclick = () => dCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
+    $("applyCustomBtn").onclick = () => { state.customPatternData = drawCanvas.toDataURL("image/png"); updateUI(); showToast("Custom pattern applied!"); };
+
+    /* Share Link */
+    function encodeCardToUrl() {
+      const payload = {
+        c: state.cardColor, b: state.bowColor, pt: state.patternType, p1: state.patternColor1, p2: state.patternColor2,
+        s: state.sender, r: state.receiver, m: state.message, au: state.musicId, pc: state.photoCount,
+        ph: state.photos.slice(0, state.photoCount).map(p => p.presetId !== "upload" ? p.presetId : "cozy-tree")
+      };
+      const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+      return `${window.location.origin}${window.location.pathname}#card=${encoded}`;
+    }
+
+    function loadCardFromHash() {
+      if (!window.location.hash.startsWith("#card=")) return false;
+      try {
+        const raw = window.location.hash.slice(6);
+        const data = JSON.parse(decodeURIComponent(escape(atob(raw))));
+        state.cardColor = data.c || state.cardColor;
+        state.bowColor = data.b || state.bowColor;
+        state.patternType = data.pt || "none";
+        state.patternColor1 = data.p1 || state.patternColor1;
+        state.patternColor2 = data.p2 || state.patternColor2;
+        state.sender = data.s || state.sender;
+        state.receiver = data.r || state.receiver;
+        state.message = data.m || state.message;
+        state.musicId = data.au || data.yt || "";
+        state.photoCount = Number(data.pc) || 4;
+        if (Array.isArray(data.ph)) {
+          state.photos = data.ph.slice(0, 4).map(pid => {
+            const found = PRESET_IMAGES.find(x => x.id === pid) || PRESET_IMAGES[0];
+            return { src: found.fallback, presetId: found.id, label: found.label };
+          });
+        }
+        setRecipientMode(true);
+        return true;
+      } catch (err) {
+        console.warn("Could not parse card link", err);
+        return false;
+      }
+    }
+
+    function setRecipientMode(enabled) {
+      document.body.classList.toggle("recipient-mode", enabled);
+      $("toggleModeBtn").textContent = enabled ? "Back to Editor" : "Recipient View";
+      $("simBadge").textContent = enabled ? "RECIPIENT SIM" : "EDITOR MODE";
+      $("simStatusText").textContent = enabled
+        ? "You have got a Christmas Card — enjoy the music and open the book."
+        : "Customize your card, then simulate receiving the link.";
+      $("bannerNote").textContent = enabled
+        ? "You have got a Christmas Card — tap to open!"
+        : 'Tap the card or click "Open Card" to open your Christmas greeting';
+    }
+
+    function copyTextFallback(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); showToast("Copied: You have got a Christmas Card + link!"); }
+      catch { showToast("Share text ready!"); }
+      document.body.removeChild(ta);
+    }
+
+    /* Wire Controls */
+    $("cardColorPicker").oninput = e => { state.cardColor = e.target.value; updateUI(); };
+    $("bowColorPicker").oninput = e => { state.bowColor = e.target.value; updateUI(); };
+    $("patternSelect").onchange = e => { state.patternType = e.target.value; updateUI(); };
+    $("patternColor1").oninput = e => { state.patternColor1 = e.target.value; updateUI(); };
+    $("patternColor2").oninput = e => { state.patternColor2 = e.target.value; updateUI(); };
+    $("senderInput").oninput = e => { state.sender = e.target.value; updateUI(); };
+    $("receiverInput").oninput = e => { state.receiver = e.target.value; updateUI(); };
+    $("messageInput").oninput = e => { state.message = e.target.value; updateUI(); };
+    $("photoCountSelect").onchange = e => { state.photoCount = Number(e.target.value); renderPhotoEditors(); updateUI(); };
+
+    $("frontLeaf").addEventListener("click", () => setCardOpen(!isCardOpen));
+    $("openCloseBtn").addEventListener("click", () => setCardOpen(!isCardOpen));
+
+    $("showLetterBtn").addEventListener("click", () => {
+      setCardOpen(true);
+      $("bookWrapper").classList.remove("mobile-photos");
+      $("showLetterBtn").classList.add("active-tab");
+      $("showPhotosBtn").classList.remove("active-tab");
+    });
+    $("showPhotosBtn").addEventListener("click", () => {
+      setCardOpen(true);
+      $("bookWrapper").classList.add("mobile-photos");
+      $("showPhotosBtn").classList.add("active-tab");
+      $("showLetterBtn").classList.remove("active-tab");
+    });
+
+    $("toggleModeBtn").addEventListener("click", () => setRecipientMode(!document.body.classList.contains("recipient-mode")));
+    $("simReceiveBtn").addEventListener("click", () => {
+      setRecipientMode(true);
+      setCardOpen(false);
+      if (state.musicId) playTrack(state.musicId, true);
+      showToast("You have got a Christmas Card!");
+      setTimeout(() => setCardOpen(true), 420);
+    });
+    $("simChimeBtn").addEventListener("click", () => HolidayChime.toggle());
+    $("simResetBtn").addEventListener("click", () => {
+      state = defaultState();
+      cardAudio.pause();
+      activeTrackId = "";
+      HolidayChime.stop();
+      setRecipientMode(false);
+      setCardOpen(false);
+      renderPhotoEditors();
+      updateUI();
+      showToast("Editor reset to defaults");
+    });
+
+    $("copyLinkBtn").addEventListener("click", () => {
+      const url = encodeCardToUrl();
+      copyTextFallback(`You have got a Christmas Card\n${url}`);
+    });
+
+    $("toggleMusicBtn").addEventListener("click", () => {
+      if (!activeTrackId) return;
+      if (!cardAudio.paused || HolidayChime.playing) {
+        cardAudio.pause();
+        HolidayChime.stop();
+        $("nowPlayingLabel").textContent = "Music paused";
+        $("toggleMusicBtn").textContent = "Play";
+      } else {
+        playTrack(activeTrackId, true);
+      }
+    });
+
+    // Init
+    function initMarryMail() {
+      loadCardFromHash();
+      renderPhotoEditors();
+      updateUI();
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", initMarryMail);
+    } else {
+      initMarryMail();
+    }
+  </script>
+</body>
+</html>
