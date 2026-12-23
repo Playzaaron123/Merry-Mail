@@ -17,7 +17,6 @@
       --text: #f2e4d1;
       --muted: #b9b0a2;
       --accent: #b8860b;
-      --danger: #7a1f2b;
       --radius: 14px;
       --book-w: 390px;
       --book-h: 520px;
@@ -60,36 +59,7 @@
     .brand span { color: var(--accent); }
     .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 
-    /* Simulation Bar */
-    .sim-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      padding: 10px 20px;
-      background: linear-gradient(90deg, rgba(75, 30, 35, 0.72), rgba(30, 59, 46, 0.72));
-      border-bottom: 1px solid rgba(242, 228, 209, 0.14);
-      font-size: 0.82rem;
-    }
-    .sim-status {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      color: #f2e4d1;
-    }
-    .sim-pill {
-      background: rgba(184, 134, 11, 0.25);
-      border: 1px solid rgba(242, 228, 209, 0.35);
-      padding: 3px 10px;
-      border-radius: 999px;
-      font-weight: 600;
-      font-size: 0.74rem;
-      letter-spacing: 0.03em;
-    }
-    .sim-controls { display: flex; gap: 8px; flex-wrap: wrap; }
-
-    button, .btn {
+    button {
       font-family: inherit;
       font-size: 0.83rem;
       font-weight: 600;
@@ -136,10 +106,10 @@
       border: 1px solid rgba(242, 228, 209, 0.14);
       border-radius: var(--radius);
       padding: 18px;
-      max-height: calc(100vh - 140px);
+      max-height: calc(100vh - 96px);
       overflow-y: auto;
       position: sticky;
-      top: 118px;
+      top: 76px;
     }
     .panel-section {
       padding: 14px 0;
@@ -228,7 +198,7 @@
       background: #141c2c;
       border: 1px solid rgba(242,228,209,0.12);
       border-radius: 10px;
-      padding: 8px 10px;
+      padding: 9px 10px;
       margin-bottom: 8px;
       display: flex;
       align-items: center;
@@ -238,8 +208,7 @@
     .track-item.active { border-color: var(--accent); background: #212e42; }
     .track-meta { font-size: 0.8rem; }
     .track-meta strong { display: block; color: var(--text); }
-    .track-meta span { color: var(--muted); font-size: 0.72rem; }
-    .track-btns { display: flex; gap: 6px; }
+    .track-btns { display: flex; gap: 6px; flex-shrink: 0; }
     .track-btns button { padding: 5px 10px; font-size: 0.72rem; }
 
     /* Photo Slots Editor */
@@ -262,7 +231,7 @@
       width: 100%;
     }
 
-    /* Stage & Reliable Book Flip */
+    /* Stage & 3D Book Flip */
     .stage {
       display: flex;
       flex-direction: column;
@@ -347,7 +316,7 @@
       padding-right: 36px;
     }
 
-    /* Front Leaf (Rotates around left spine) */
+    /* Front Leaf */
     .front-leaf {
       position: absolute;
       inset: 0;
@@ -513,7 +482,7 @@
       margin-top: 4px;
     }
 
-    /* Stickers (strictly pointer-events: none) */
+    /* Stickers */
     .sticker {
       position: absolute;
       pointer-events: none;
@@ -547,47 +516,23 @@
       z-index: 25;
     }
 
-    /* Audio & Mini YouTube Dock */
-    .yt-dock {
+    /* Music Player Dock */
+    .music-dock {
       margin-top: 16px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 8px;
-      background: rgba(28,36,48,0.94);
-      padding: 12px 14px;
-      border-radius: 14px;
-      border: 1px solid rgba(242,228,209,0.2);
-      box-shadow: 0 12px 30px rgba(0,0,0,0.38);
-      font-size: 0.82rem;
-      width: min(320px, 92vw);
-    }
-    .yt-dock-header {
-      width: 100%;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 12px;
+      background: rgba(28,36,48,0.94);
+      padding: 10px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(242,228,209,0.2);
+      box-shadow: 0 12px 30px rgba(0,0,0,0.38);
+      font-size: 0.82rem;
+      max-width: 92vw;
     }
-    #ytContainer {
-      width: 280px;
-      height: 150px;
-      max-width: 100%;
-      border-radius: 10px;
-      overflow: hidden;
-      background: #0a1422;
-      border: 1px solid rgba(242,228,209,0.14);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--muted);
-      font-size: 0.76rem;
-      text-align: center;
-      padding: 8px;
-    }
-    #ytContainer iframe { width: 100%; height: 100%; border: 0; }
 
-    /* Tightened Mobile Book Animation & Page Switcher */
+    /* Mobile Book Animation & Page Switcher */
     .mobile-view-tabs { display: none; }
     @media (max-width: 960px) {
       main { grid-template-columns: 1fr; }
@@ -635,24 +580,11 @@
     </div>
   </header>
 
-  <!-- Interactive Simulation Bar -->
-  <div class="sim-bar" role="region" aria-label="Card Simulation Controls">
-    <div class="sim-status">
-      <span class="sim-pill" id="simBadge">EDITOR MODE</span>
-      <span id="simStatusText">Customize your card, then simulate receiving the link.</span>
-    </div>
-    <div class="sim-controls">
-      <button id="simReceiveBtn" type="button" class="primary">Simulate Link: "You have got a Christmas Card"</button>
-      <button id="simChimeBtn" type="button">Toggle Holiday Chime</button>
-      <button id="simResetBtn" type="button">Reset Editor</button>
-    </div>
-  </div>
-
   <main>
     <!-- Customizer Panel -->
     <aside class="editor-panel">
       <div class="panel-section">
-        <h3>1. Card Cover Color (19 Swatches)</h3>
+        <h3>1. Card Cover Color</h3>
         <div class="swatch-grid" id="cardSwatches"></div>
         <div class="color-row">
           <input type="color" id="cardColorPicker" value="#4B1E23" />
@@ -725,10 +657,7 @@
       </div>
 
       <div class="panel-section">
-        <h3>6. Background Music (HTML5 Audio)</h3>
-        <p style="font-size:0.74rem;color:var(--muted);margin-bottom:8px;">
-          In the preview sandbox, upload your local <code>.mp3</code> below to hear it right away (or drop files right next to <code>index.html</code> on GitHub Pages).
-        </p>
+        <h3>6. Background Music</h3>
         <div id="musicList"></div>
       </div>
     </aside>
@@ -856,12 +785,9 @@
         </div>
       </div>
 
-      <div class="yt-dock">
-        <div class="yt-dock-header">
-          <span id="nowPlayingLabel">No music selected</span>
-          <button id="toggleMusicBtn" type="button" style="display:none;padding:4px 10px;font-size:0.74rem;">Play / Pause</button>
-        </div>
-        <div id="ytContainer" style="height:auto;min-height:48px;padding:10px;">Pick a song to preview. Uses your uploaded <code>.mp3</code> files with a built-in chime fallback.</div>
+      <div class="music-dock">
+        <span id="nowPlayingLabel">No music selected</span>
+        <button id="toggleMusicBtn" type="button" style="display:none;padding:4px 12px;font-size:0.75rem;">Play</button>
       </div>
     </section>
   </main>
@@ -883,12 +809,13 @@
     ];
 
     const PRESET_IMAGES = [
-      { id: "cozy-tree", label: "Cozy Tree", filename: "preset-cozy-tree.jpg", fallback: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Crect width='300' height='300' fill='%231F3B2E'/%3E%3Cpolygon points='150,45 75,205 225,205' fill='%230F3D34'/%3E%3Crect x='135' y='205' width='30' height='45' fill='%238A5A2B'/%3E%3Ccircle cx='150' cy='45' r='12' fill='%23B8860B'/%3E%3Ctext x='150' y='280' fill='%23F2E4D1' font-family='serif' font-size='18' text-anchor='middle'%3ECozy Tree%3C/text%3E%3C/svg%3E" },
-      { id: "winter-cabin", label: "Winter Cabin", filename: "preset-winter-cabin.jpg", fallback: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Crect width='300' height='300' fill='%23141C2C'/%3E%3Crect x='75' y='135' width='150' height='95' fill='%238B4E2F'/%3E%3Cpolygon points='60,140 150,70 240,140' fill='%23E6E0D6'/%3E%3Crect x='130' y='175' width='40' height='55' fill='%23B8860B'/%3E%3Ctext x='150' y='275' fill='%23F2E4D1' font-family='serif' font-size='18' text-anchor='middle'%3EWinter Cabin%3C/text%3E%3C/svg%3E" },
-      { id: "hot-cocoa", label: "Hot Cocoa", filename: "preset-hot-cocoa.jpg", fallback: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Crect width='300' height='300' fill='%234B1E23'/%3E%3Crect x='95' y='115' width='110' height='105' rx='18' fill='%23F2E4D1'/%3E%3Ccircle cx='215' cy='162' r='22' fill='none' stroke='%23F2E4D1' stroke-width='12'/%3E%3Cellipse cx='150' cy='125' rx='46' ry='14' fill='%233C2A20'/%3E%3Ctext x='150' y='275' fill='%23F2E4D1' font-family='serif' font-size='18' text-anchor='middle'%3EHot Cocoa%3C/text%3E%3C/svg%3E" },
-      { id: "gold-ornament", label: "Gold Ornament", filename: "preset-gold-ornament.jpg", fallback: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Crect width='300' height='300' fill='%231C2430'/%3E%3Crect x='138' y='62' width='24' height='22' fill='%23E7DFD2'/%3E%3Ccircle cx='150' cy='155' r='72' fill='%23B8860B'/%3E%3Ccircle cx='126' cy='132' r='16' fill='%23F2E4D1' opacity='0.35'/%3E%3Ctext x='150' y='275' fill='%23F2E4D1' font-family='serif' font-size='18' text-anchor='middle'%3EOrnament%3C/text%3E%3C/svg%3E" }
+      { id: "cozy-tree", label: "Cozy Tree", fallback: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Crect width='300' height='300' fill='%231F3B2E'/%3E%3Cpolygon points='150,45 75,205 225,205' fill='%230F3D34'/%3E%3Crect x='135' y='205' width='30' height='45' fill='%238A5A2B'/%3E%3Ccircle cx='150' cy='45' r='12' fill='%23B8860B'/%3E%3Ctext x='150' y='280' fill='%23F2E4D1' font-family='serif' font-size='18' text-anchor='middle'%3ECozy Tree%3C/text%3E%3C/svg%3E" },
+      { id: "winter-cabin", label: "Winter Cabin", fallback: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Crect width='300' height='300' fill='%23141C2C'/%3E%3Crect x='75' y='135' width='150' height='95' fill='%238B4E2F'/%3E%3Cpolygon points='60,140 150,70 240,140' fill='%23E6E0D6'/%3E%3Crect x='130' y='175' width='40' height='55' fill='%23B8860B'/%3E%3Ctext x='150' y='275' fill='%23F2E4D1' font-family='serif' font-size='18' text-anchor='middle'%3EWinter Cabin%3C/text%3E%3C/svg%3E" },
+      { id: "hot-cocoa", label: "Hot Cocoa", fallback: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Crect width='300' height='300' fill='%234B1E23'/%3E%3Crect x='95' y='115' width='110' height='105' rx='18' fill='%23F2E4D1'/%3E%3Ccircle cx='215' cy='162' r='22' fill='none' stroke='%23F2E4D1' stroke-width='12'/%3E%3Cellipse cx='150' cy='125' rx='46' ry='14' fill='%233C2A20'/%3E%3Ctext x='150' y='275' fill='%23F2E4D1' font-family='serif' font-size='18' text-anchor='middle'%3EHot Cocoa%3C/text%3E%3C/svg%3E" },
+      { id: "gold-ornament", label: "Gold Ornament", fallback: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Crect width='300' height='300' fill='%231C2430'/%3E%3Crect x='138' y='62' width='24' height='22' fill='%23E7DFD2'/%3E%3Ccircle cx='150' cy='155' r='72' fill='%23B8860B'/%3E%3Ccircle cx='126' cy='132' r='16' fill='%23F2E4D1' opacity='0.35'/%3E%3Ctext x='150' y='275' fill='%23F2E4D1' font-family='serif' font-size='18' text-anchor='middle'%3EOrnament%3C/text%3E%3C/svg%3E" }
     ];
 
+    // Matches the exact MP3 filenames in your GitHub repo root
     const MUSIC_TRACKS = [
       { id: "last-christmas", title: "Last Christmas", src: "Wham! - Last Christmas (Lyrics).mp3" },
       { id: "all-i-want", title: "All I Want for Christmas Is You", src: "Mariah Carey - All I Want for Christmas Is You (Make My Wish Come True Edition).mp3" },
@@ -946,67 +873,27 @@
       }
     };
 
-    const defaultState = () => ({
-      cardColor: "#4B1E23", bowColor: "#B8860B", patternType: "none",
-      patternColor1: "#B8860B", patternColor2: "#4B1E23", customPatternData: "",
-      sender: "Aaron", receiver: "Maya",
+    const state = {
+      cardColor: "#4B1E23",
+      bowColor: "#B8860B",
+      patternType: "none",
+      patternColor1: "#B8860B",
+      patternColor2: "#4B1E23",
+      customPatternData: "",
+      sender: "Aaron",
+      receiver: "Maya",
       message: "Wishing you warmth, laughter, and cozy moments this holiday season. Thank you for being such a wonderful part of my year!",
-      musicId: "last-christmas", photoCount: 4,
+      musicId: "last-christmas",
+      photoCount: 4,
       photos: PRESET_IMAGES.map(p => ({ src: p.fallback, presetId: p.id, label: p.label }))
-    });
+    };
 
-    let state = defaultState();
     let isCardOpen = false;
     let activeTrackId = "";
     const cardAudio = new Audio();
     cardAudio.loop = true;
     cardAudio.preload = "metadata";
     const $ = (id) => document.getElementById(id);
-
-    /* Web Audio Synthesized Holiday Chime Fallback */
-    const HolidayChime = {
-      ctx: null,
-      timer: null,
-      playing: false,
-      notes: [
-        [659.25, 260], [659.25, 260], [659.25, 520],
-        [659.25, 260], [659.25, 260], [659.25, 520],
-        [659.25, 260], [783.99, 260], [523.25, 260], [587.33, 260], [659.25, 780]
-      ],
-      step: 0,
-      start() {
-        if (this.playing) return;
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        if (!this.ctx) this.ctx = new AudioCtx();
-        if (this.ctx.state === "suspended") this.ctx.resume();
-        this.playing = true;
-        this.step = 0;
-        const playNext = () => {
-          if (!this.playing || !this.ctx) return;
-          const [freq, dur] = this.notes[this.step % this.notes.length];
-          const osc = this.ctx.createOscillator();
-          const gain = this.ctx.createGain();
-          osc.type = "triangle";
-          osc.frequency.value = freq;
-          gain.gain.setValueAtTime(0.001, this.ctx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.09, this.ctx.currentTime + 0.03);
-          gain.gain.exponentialRampToValueAtTime(0.0001, this.ctx.currentTime + (dur / 1000) * 0.92);
-          osc.connect(gain); gain.connect(this.ctx.destination);
-          osc.start(); osc.stop(this.ctx.currentTime + dur / 1000);
-          this.step++;
-          this.timer = setTimeout(playNext, dur);
-        };
-        playNext();
-        $("simChimeBtn").textContent = "Stop Holiday Chime";
-      },
-      stop() {
-        this.playing = false;
-        if (this.timer) { clearTimeout(this.timer); this.timer = null; }
-        $("simChimeBtn").textContent = "Toggle Holiday Chime";
-      },
-      toggle() { this.playing ? this.stop() : this.start(); }
-    };
 
     function showToast(msg) {
       const t = $("toast");
@@ -1023,7 +910,7 @@
         book.classList.remove("mobile-photos");
         $("showLetterBtn").classList.add("active-tab");
         $("showPhotosBtn").classList.remove("active-tab");
-      } else if (state.musicId && activeTrackId !== state.musicId) {
+      } else if (state.musicId && cardAudio.paused) {
         playTrack(state.musicId, true);
       }
       $("openCloseBtn").textContent = isCardOpen ? "Close Card" : "Open Card";
@@ -1113,29 +1000,21 @@
       const track = MUSIC_TRACKS.find(t => t.id === trackId);
       if (!track) return;
 
-      activeTrackId = track.id;
-      cardAudio.src = track.src;
+      if (activeTrackId !== track.id) {
+        activeTrackId = track.id;
+        cardAudio.src = track.src;
+      }
+
       $("nowPlayingLabel").textContent = `Track: ${track.title}`;
       $("toggleMusicBtn").style.display = "inline-block";
-      $("toggleMusicBtn").textContent = "Pause";
-      $("ytContainer").innerHTML = `<div style="width:100%;">
-        <strong style="color:#f2e4d1;display:block;margin-bottom:4px;">${track.title}</strong>
-        <span style="font-size:0.72rem;color:#b9b0a2;">Source: ${track.src}</span>
-      </div>`;
 
       if (shouldAutoplay) {
         cardAudio.play().then(() => {
-          HolidayChime.stop();
           $("nowPlayingLabel").textContent = `Playing: ${track.title}`;
           $("toggleMusicBtn").textContent = "Pause";
         }).catch(() => {
-          HolidayChime.start();
-          $("nowPlayingLabel").textContent = `Chime fallback: ${track.title}`;
-          $("toggleMusicBtn").textContent = "Pause";
-          $("ytContainer").innerHTML = `<div style="width:100%;">
-            <strong style="color:#f2e4d1;display:block;margin-bottom:4px;">${track.title}</strong>
-            <span style="font-size:0.72rem;color:#ffdf80;">Local MP3 not found in preview — playing built-in chime fallback.</span>
-          </div>`;
+          $("nowPlayingLabel").textContent = `Tap Play for: ${track.title}`;
+          $("toggleMusicBtn").textContent = "Play";
         });
       }
     }
@@ -1146,45 +1025,25 @@
       MUSIC_TRACKS.forEach(t => {
         const row = document.createElement("div");
         row.className = "track-item" + (state.musicId === t.id ? " active" : "");
-        row.style.flexDirection = "column";
-        row.style.alignItems = "stretch";
         row.innerHTML = `
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-            <div class="track-meta"><strong>${t.title}</strong><span>${t.customName || t.src}</span></div>
-            <div class="track-btns">
-              <button type="button" data-preview="${t.id}">Listen</button>
-              <button type="button" class="${state.musicId === t.id ? "primary" : ""}" data-select="${t.id}">${state.musicId === t.id ? "Selected" : "Select"}</button>
-            </div>
+          <div class="track-meta"><strong>${t.title}</strong></div>
+          <div class="track-btns">
+            <button type="button" data-preview="${t.id}">Listen</button>
+            <button type="button" class="${state.musicId === t.id ? "primary" : ""}" data-select="${t.id}">${state.musicId === t.id ? "Selected" : "Select"}</button>
           </div>
-          <label style="font-size:0.7rem;color:var(--muted);margin-top:6px;cursor:pointer;">
-            Load MP3 for preview:
-            <input type="file" accept="audio/*" data-audio-upload="${t.id}" style="font-size:0.7rem;margin-top:2px;width:100%;" />
-          </label>
         `;
-        row.querySelector("[data-preview]").onclick = () => { playTrack(t.id, true); showToast(`Previewing: ${t.title}`); };
+        row.querySelector("[data-preview]").onclick = () => playTrack(t.id, true);
         row.querySelector("[data-select]").onclick = () => {
           state.musicId = state.musicId === t.id ? "" : t.id;
           if (state.musicId) {
             playTrack(state.musicId, true);
           } else {
             cardAudio.pause();
-            HolidayChime.stop();
             activeTrackId = "";
             $("nowPlayingLabel").textContent = "No music selected";
             $("toggleMusicBtn").style.display = "none";
-            $("ytContainer").textContent = "Pick a song to preview.";
           }
           renderMusicList();
-        };
-        row.querySelector("[data-audio-upload]").onchange = (e) => {
-          const file = e.target.files[0];
-          if (!file) return;
-          t.src = URL.createObjectURL(file);
-          t.customName = `Loaded: ${file.name}`;
-          state.musicId = t.id;
-          playTrack(t.id, true);
-          renderMusicList();
-          showToast(`Loaded ${file.name}!`);
         };
         el.appendChild(row);
       });
@@ -1225,7 +1084,7 @@
         state.sender = data.s || state.sender;
         state.receiver = data.r || state.receiver;
         state.message = data.m || state.message;
-        state.musicId = data.au || data.yt || "";
+        state.musicId = data.au || "";
         state.photoCount = Number(data.pc) || 4;
         if (Array.isArray(data.ph)) {
           state.photos = data.ph.slice(0, 4).map(pid => {
@@ -1244,10 +1103,6 @@
     function setRecipientMode(enabled) {
       document.body.classList.toggle("recipient-mode", enabled);
       $("toggleModeBtn").textContent = enabled ? "Back to Editor" : "Recipient View";
-      $("simBadge").textContent = enabled ? "RECIPIENT SIM" : "EDITOR MODE";
-      $("simStatusText").textContent = enabled
-        ? "You have got a Christmas Card — enjoy the music and open the book."
-        : "Customize your card, then simulate receiving the link.";
       $("bannerNote").textContent = enabled
         ? "You have got a Christmas Card — tap to open!"
         : 'Tap the card or click "Open Card" to open your Christmas greeting';
@@ -1290,25 +1145,6 @@
     });
 
     $("toggleModeBtn").addEventListener("click", () => setRecipientMode(!document.body.classList.contains("recipient-mode")));
-    $("simReceiveBtn").addEventListener("click", () => {
-      setRecipientMode(true);
-      setCardOpen(false);
-      if (state.musicId) playTrack(state.musicId, true);
-      showToast("You have got a Christmas Card!");
-      setTimeout(() => setCardOpen(true), 420);
-    });
-    $("simChimeBtn").addEventListener("click", () => HolidayChime.toggle());
-    $("simResetBtn").addEventListener("click", () => {
-      state = defaultState();
-      cardAudio.pause();
-      activeTrackId = "";
-      HolidayChime.stop();
-      setRecipientMode(false);
-      setCardOpen(false);
-      renderPhotoEditors();
-      updateUI();
-      showToast("Editor reset to defaults");
-    });
 
     $("copyLinkBtn").addEventListener("click", () => {
       const url = encodeCardToUrl();
@@ -1317,9 +1153,8 @@
 
     $("toggleMusicBtn").addEventListener("click", () => {
       if (!activeTrackId) return;
-      if (!cardAudio.paused || HolidayChime.playing) {
+      if (!cardAudio.paused) {
         cardAudio.pause();
-        HolidayChime.stop();
         $("nowPlayingLabel").textContent = "Music paused";
         $("toggleMusicBtn").textContent = "Play";
       } else {
@@ -1339,6 +1174,9 @@
     } else {
       initMarryMail();
     }
+  </script>
+</body>
+</html>
   </script>
 </body>
 </html>
