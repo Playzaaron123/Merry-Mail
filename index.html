@@ -18,6 +18,19 @@
   <meta name="twitter:title" content="You have got a Christmas Card" />
   <meta name="twitter:description" content="Open the link to unwrap it and read the note inside." />
   <meta name="twitter:image" content="https://playzaaron123.github.io/Merry-Mail/preview.png?v=3" />
+  <!--
+    SHORT SHARE LINKS (like tinyurl…).
+    This page is static — it cannot store card data on a server by itself.
+    To let "Copy Share Link" hand out a short link, this page can call a
+    public URL-shortener API (see shrinkUrl below). If the page ever gets
+    its own tiny backend/redirect endpoint instead, point SHORTENER_BASE
+    at it (e.g. "https://your-shortener.example/") and short links will
+    take the form SHORTENER_BASE + code, with the full #card= code passed
+    through untouched for the recipient's browser to decode.
+    The card data itself ALWAYS stays after the # — it is never sent to
+    any server; only the shortener ever sees the full URL you asked it
+    to shorten, exactly like using tinyurl.com by hand.
+  -->
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -1433,16 +1446,30 @@
           renderCard();
           showToast("Photo removed");
         });
-        input.addEventListener("change", (e) => {
+        input.addEventListener("change", async (e) => {
           const file = e.target.files?.[0];
           if (!file) return;
-          const reader = new FileReader();
-          reader.onload = () => {
-            state.photos[i] = reader.result;
-            renderPhotoSlots();
-            renderCard();
-          };
-          reader.readAsDataURL(file);
+          // Shrink the upload before keeping it: share links carry the
+          // photos inside the URL, and a full-size phone photo would make
+          // the link millions of characters long (and unsendable). We
+          // downscale to ~520px JPEG — plenty for a card slot — so the
+          // photo actually travels with the link to the recipient.
+          try {
+            const dataUrl = await fileToSmallJPEG(file, 520, 0.72);
+            state.photos[i] = dataUrl;
+          } catch (err) {
+            const reader = new FileReader();
+            reader.onload = () => {
+              state.photos[i] = reader.result;
+              renderPhotoSlots();
+              renderCard();
+              showToast("Photo added (large — share link may be very long)");
+            };
+            reader.readAsDataURL(file);
+            return;
+          }
+          renderPhotoSlots();
+          renderCard();
         });
         row.append(thumb, label, addBtn, ...(isCustom ? [removeBtn] : []), input);
         list.appendChild(row);
@@ -1645,7 +1672,43 @@
       showToast("Make your own Merry Mail card!");
     });
 
+    // Downscale an uploaded image file to a small JPEG data URL so it
+    // fits inside a share-link URL. (Without this, custom photos stayed
+    // only on the sender's device and recipients saw the presets.)
+    function fileToSmallJPEG(file, maxSize = 520, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const scale = Math.min(1, maxSize / Math.max(img.naturalWidth, img.naturalHeight));
+            const w = Math.max(1, Math.round(img.naturalWidth * scale));
+            const h = Math.max(1, Math.round(img.naturalHeight * scale));
+            const canvas = document.createElement("canvas");
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            ctx.fillStyle = "#fff";
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+            URL.revokeObjectURL(url);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          } catch (err) {
+            URL.revokeObjectURL(url);
+            reject(err);
+          }
+        };
+        img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("Could not read image")); };
+        img.src = url;
+      });
+    }
+
     function encodeState() {
+      // Custom photos ride along in the link as small JPEG data URLs
+      // (key "ph"); preset slots are left out to keep the link short.
+      const customPhotos = state.photos.map((p, i) =>
+        (p && !PRESET_PHOTOS.includes(p)) ? p : null
+      );
       const payload = {
         c: state.cover,
         a: state.accent,
@@ -1657,7 +1720,8 @@
         n: state.photoCount,
         mu: state.musicId,
         pm: state.patternMulti ? 1 : 0,
-        em: state.emojis
+        em: state.emojis,
+        ph: customPhotos.some(Boolean) ? customPhotos : undefined
       };
       return btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
     }
@@ -1679,29 +1743,103 @@
         if (typeof data.mu === "string") state.musicId = data.mu;
         if (data.pm) state.patternMulti = true;
         if (Array.isArray(data.em)) state.emojis = data.em.filter(i => i && i.e).map(i => ({ e: String(i.e), x: Number(i.x) || 50, y: Number(i.y) || 50, s: Number(i.s) || 34, r: Number(i.r) || 0 }));
+        // Restore the sender's custom photos (small JPEG data URLs in
+        // the link). Slots without one fall back to the presets.
+        if (Array.isArray(data.ph)) {
+          data.ph.forEach((p, i) => {
+            if (typeof p === "string" && p.startsWith("data:image/")) state.photos[i] = p;
+          });
+        }
         $("toInput").value = state.to;
         $("messageInput").value = state.message;
         $("fromInput").value = state.from;
         $("photoCountSelect").value = String(state.photoCount);
         setRecipientMode(true);
+        // Clean up the address bar: the miles-long #card= code has done
+        // its job, so replace it with the tidy page URL. The decoded
+        // card above stays exactly as it was — nothing is re-read.
+        history.replaceState(null, "", location.pathname);
       } catch (e) {
         console.warn("Invalid card link", e);
       }
     }
 
-    $("shareBtn").addEventListener("click", async () => {
-      const url = `${location.origin}${location.pathname}#card=${encodeState()}`;
-      try {
-        await navigator.clipboard.writeText(url);
-        showToast("Share link copied!");
-      } catch {
+    // --- Short share links -------------------------------------------------
+    // The full card (photos included) lives after the # in a very long
+    // URL. When you copy a share link we try to shorten it into something
+    // tidy like https://tinyurl.com/xxxxx — the long code stays hidden
+    // behind that short link, and the preview image stays the same.
+    // A shortener is best-effort: if it's unreachable, slow, or refuses
+    // long URLs, we fall back to copying the full link (with a warning
+    // when photos made it long). The card data itself never leaves the
+    // #fragment for the page's own origin — only the shortener you ask
+    // to shorten it ever sees the full text, exactly like tinyurl.com.
+    const SHORT_SHARE_TIMEOUT_MS = 6000;
+
+    function copyTextToClipboard(text) {
+      return navigator.clipboard.writeText(text).catch(() => {
         const tmp = document.createElement("input");
-        tmp.value = url;
+        tmp.value = text;
         document.body.appendChild(tmp);
         tmp.select();
-        document.execCommand("copy");
+        try { document.execCommand("copy"); } catch (e) {}
         document.body.removeChild(tmp);
-        showToast("Share link copied!");
+      });
+    }
+
+    async function shrinkUrl(longUrl) {
+      // Primary: TinyURL's public create API (no key needed).
+      try {
+        const ctrl = new AbortController();
+        const t = setTimeout(() => ctrl.abort(), SHORT_SHARE_TIMEOUT_MS);
+        const res = await fetch(
+          "https://tinyurl.com/api-create.php?url=" + encodeURIComponent(longUrl),
+          { signal: ctrl.signal }
+        );
+        clearTimeout(t);
+        if (res.ok) {
+          const short = (await res.text()).trim();
+          if (/^https?:\/\/\S+$/.test(short)) return short;
+        }
+      } catch (e) { /* fall through to the fallback below */ }
+
+      // Fallback: is.gd create API.
+      try {
+        const ctrl = new AbortController();
+        const t = setTimeout(() => ctrl.abort(), SHORT_SHARE_TIMEOUT_MS);
+        const res = await fetch(
+          "https://is.gd/create.php?format=simple&url=" + encodeURIComponent(longUrl),
+          { signal: ctrl.signal }
+        );
+        clearTimeout(t);
+        if (res.ok) {
+          const short = (await res.text()).trim();
+          if (/^https?:\/\/\S+$/.test(short)) return short;
+        }
+      } catch (e) { /* give up shortening — full link is still usable */ }
+      return null;
+    }
+
+    $("shareBtn").addEventListener("click", async () => {
+      const url = `${location.origin}${location.pathname}#card=${encodeState()}`;
+      const btn = $("shareBtn");
+      const original = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = "Shortening…";
+      try {
+        const short = await shrinkUrl(url);
+        if (short) {
+          await copyTextToClipboard(short);
+          showToast("Short link copied! 🎄");
+        } else {
+          await copyTextToClipboard(url);
+          showToast(url.length > 8000
+            ? "Couldn't shorten — full link copied. It's long because of your photos, send the whole thing."
+            : "Link copied! (shortening was unavailable)");
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = original;
       }
     });
 
