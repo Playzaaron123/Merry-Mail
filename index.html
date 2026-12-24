@@ -474,7 +474,8 @@
         #f5efe6;
       border-radius: 14px 6px 6px 14px;
       box-shadow: inset -12px 0 24px rgba(0,0,0,0.08);
-      padding: 20px;
+      /* Extra headroom for the light swag + footroom for the holly */
+      padding: 38px 20px 14px;
       gap: 6px;
       display: flex;
       flex-direction: column;
@@ -490,6 +491,24 @@
     .inside-divider { display: flex; align-items: center; gap: 8px; width: 78%; margin: 0 auto 12px; color: #b8860b; font-size: 0.95rem; position: relative; z-index: 2; pointer-events: none; flex: none; }
     .inside-divider::before, .inside-divider::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, rgba(184,134,11,0.65), transparent); }
     .inside-caption { margin-top: 10px; font-family: "Playfair Display", Georgia, serif; font-size: 0.82rem; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(92,30,38,0.72); position: relative; z-index: 2; pointer-events: none; flex: none; white-space: nowrap; }
+    /* Decorations AROUND the photos: fine gold frame, a swag of
+       Christmas lights across the top, and holly + berry sprigs
+       flanking the caption. All pointer-events:none and tucked into
+       the page margins so they frame the photos, never cover them. */
+    .photos-frame {
+      position: absolute; inset: 9px; z-index: 3; pointer-events: none;
+      border: 1px solid rgba(184,134,11,0.5);
+      outline: 1px dashed rgba(184,134,11,0.3); outline-offset: 3px;
+      border-radius: 10px;
+    }
+    .photos-top-swag { position: absolute; top: 10px; left: 18px; right: 18px; height: 34px; z-index: 4; pointer-events: none; }
+    .photos-top-swag svg { width: 100%; height: 100%; display: block; overflow: visible; }
+    .photos-holly { position: absolute; bottom: 10px; width: 56px; height: 30px; z-index: 4; pointer-events: none; }
+    .photos-holly.left { left: 16px; }
+    .photos-holly.right { right: 16px; transform: scaleX(-1); }
+    .photos-side-star { position: absolute; top: 47%; z-index: 4; pointer-events: none; color: #b8860b; font-size: 0.8rem; line-height: 1; opacity: 0.85; }
+    .photos-side-star.left { left: 12px; }
+    .photos-side-star.right { right: 12px; }
     .photo-grid { position: relative; z-index: 1; }
 
     .photo-grid {
@@ -849,8 +868,14 @@
             <svg class="inside-deco-corner tr" viewBox="0 0 52 52" aria-hidden="true"><path d="M4 48 V14 Q4 4 14 4 H48" fill="none" stroke="#b8860b" stroke-width="2" opacity="0.7"/><circle cx="14" cy="14" r="3" fill="#6F0D1B" opacity="0.75"/><path d="M20 8 l2.5-3 2.5 3-2.5 3z" fill="#b8860b" opacity="0.8"/></svg>
             <svg class="inside-deco-corner bl" viewBox="0 0 52 52" aria-hidden="true"><path d="M4 48 V14 Q4 4 14 4 H48" fill="none" stroke="#b8860b" stroke-width="2" opacity="0.7"/><circle cx="14" cy="14" r="3" fill="#6F0D1B" opacity="0.75"/><path d="M20 8 l2.5-3 2.5 3-2.5 3z" fill="#b8860b" opacity="0.8"/></svg>
             <svg class="inside-deco-corner br" viewBox="0 0 52 52" aria-hidden="true"><path d="M4 48 V14 Q4 4 14 4 H48" fill="none" stroke="#b8860b" stroke-width="2" opacity="0.7"/><circle cx="14" cy="14" r="3" fill="#6F0D1B" opacity="0.75"/><path d="M20 8 l2.5-3 2.5 3-2.5 3z" fill="#b8860b" opacity="0.8"/></svg>
+            <div class="photos-top-swag" aria-hidden="true"><svg id="photosSwagSvg" viewBox="0 0 200 34" preserveAspectRatio="none"></svg></div>
+            <div class="photos-frame" aria-hidden="true"></div>
+            <div class="photos-side-star left" aria-hidden="true">✦</div>
+            <div class="photos-side-star right" aria-hidden="true">✦</div>
             <div class="inside-divider" aria-hidden="true">✦ ❄ ✦</div>
             <div id="photoGrid" class="photo-grid count-4"></div>
+            <div class="photos-holly left" aria-hidden="true"><svg viewBox="0 0 56 30" width="56" height="30"><path d="M4 26 Q22 12 40 4" fill="none" stroke="#2d5a43" stroke-width="2.4" stroke-linecap="round"/><path d="M16 17 q-8 -3 -11 -10 q8 0 11 5 q3 -5 11 -5 q-3 7 -11 10z" fill="#2d5a43" opacity="0.9"/><path d="M29 12 q-7 -4 -8 -11 q7 1 8 11z" fill="#3b7a5c"/><circle cx="42" cy="6" r="4.4" fill="#c1272d"/><circle cx="48" cy="11" r="4" fill="#a31f24"/><circle cx="40.5" cy="4.5" r="1.3" fill="#fff" opacity="0.85"/></svg></div>
+            <div class="photos-holly right" aria-hidden="true"><svg viewBox="0 0 56 30" width="56" height="30"><path d="M4 26 Q22 12 40 4" fill="none" stroke="#2d5a43" stroke-width="2.4" stroke-linecap="round"/><path d="M16 17 q-8 -3 -11 -10 q8 0 11 5 q3 -5 11 -5 q-3 7 -11 10z" fill="#2d5a43" opacity="0.9"/><path d="M29 12 q-7 -4 -8 -11 q7 1 8 11z" fill="#3b7a5c"/><circle cx="42" cy="6" r="4.4" fill="#c1272d"/><circle cx="48" cy="11" r="4" fill="#a31f24"/><circle cx="40.5" cy="4.5" r="1.3" fill="#fff" opacity="0.85"/></svg></div>
             <div class="inside-caption">Our Christmas Memories</div>
           </div>
         </div>
@@ -1060,6 +1085,37 @@
       layer.appendChild(inner);
     }
 
+    // Swag of Christmas lights across the top of the photos page.
+    // Colours follow the Pattern Color choice; in Multi-colour mode the
+    // whole festive palette cycles along the wire.
+    function renderPhotosSwag() {
+      const svg = $("photosSwagSvg");
+      if (!svg) return;
+      const palette = state.patternMulti ? MULTI_PALETTE : [state.patternColor || state.accent];
+      const bulbAt = (xRaw, yRaw, i) => {
+        const c = palette[i % palette.length];
+        const x = +xRaw, y = +yRaw, r2 = n => Math.round(n * 10) / 10;
+        return `<line x1="${r2(x)}" y1="${r2(y)}" x2="${r2(x)}" y2="${r2(y + 4)}" stroke="#1e3a2a" stroke-width="1.8"/>` +
+          `<circle cx="${r2(x)}" cy="${r2(y + 10)}" r="6.5" fill="${c}" opacity="0.3"/>` +
+          `<path d="M${r2(x)} ${r2(y + 4)} c -4.2 4.2 -4.2 9 0 12 c 4.2 -3 4.2 -7.8 0 -12z" fill="${c}"/>` +
+          `<circle cx="${r2(x - 1.4)}" cy="${r2(y + 12.5)}" r="1.3" fill="#fff" opacity="0.9"/>`;
+      };
+      let dips = "";
+      const bulbs = [];
+      for (let s = 0; s < 3; s++) {
+        const x0 = 2 + s * 66, x1 = x0 + 64;
+        dips += `M${x0} 2 Q${(x0 + x1) / 2} 26 ${x1} 2 `;
+        for (let k = 0; k < 5; k++) {
+          const t = (k + 0.5) / 5;
+          const x = x0 + t * 64;
+          const y = 2 + 24 * t * (1 - (t * 2 - 1) * (t * 2 - 1) * -1) * 0 + (1 - Math.pow(2 * t - 1, 2)) * 11;
+          bulbs.push(bulbAt(x.toFixed(1), y.toFixed(1), s * 5 + k));
+        }
+      }
+      svg.setAttribute("viewBox", "0 0 200 34");
+      svg.innerHTML = `<path d="${dips}" fill="none" stroke="#1e3a2a" stroke-width="2.2" stroke-linecap="round"/>` + bulbs.join("");
+    }
+
     function renderCard() {
       document.documentElement.style.setProperty("--cover-bg", state.cover);
       document.documentElement.style.setProperty("--cover-accent", state.accent);
@@ -1068,6 +1124,7 @@
       });
       applyPattern(state.pattern, state.patternColor || state.accent);
       renderPatternModeButtons();
+      renderPhotosSwag();
 
       $("cardTo").textContent = state.to;
       $("cardMessage").textContent = state.message;
