@@ -1452,10 +1452,12 @@
           // Shrink the upload before keeping it: share links carry the
           // photos inside the URL, and a full-size phone photo would make
           // the link millions of characters long (and unsendable). We
-          // downscale to ~520px JPEG — plenty for a card slot — so the
-          // photo actually travels with the link to the recipient.
+          // Downscale to ~360px JPEG — plenty for a card slot, and small
+          // enough that even the FULL (unshortened) link fits inside an
+          // Instagram DM (~1,000 chars) with up to 2 photos. 3–4 photos
+          // still work, but may need the short link to send on Insta.
           try {
-            const dataUrl = await fileToSmallJPEG(file, 520, 0.72);
+            const dataUrl = await fileToSmallJPEG(file, 360, 0.62);
             state.photos[i] = dataUrl;
           } catch (err) {
             const reader = new FileReader();
@@ -1470,10 +1472,24 @@
           }
           renderPhotoSlots();
           renderCard();
+          warnIfLinkTooLongForInsta();
         });
         row.append(thumb, label, addBtn, ...(isCustom ? [removeBtn] : []), input);
         list.appendChild(row);
       }
+    }
+
+    // Instagram DMs cap messages at ~1,000 characters. The full link
+    // (photos baked in) grows with every added photo — warn right away
+    // when it passes that, so the sender isn't surprised at copy time.
+    // (The shortened link stays short regardless.)
+    function warnIfLinkTooLongForInsta() {
+      try {
+        const len = encodeState().length + location.origin.length + location.pathname.length + 7;
+        if (len > 1000) {
+          showToast("Heads up: link is now " + len + " chars — over Instagram's ~1,000 limit. Use Copy Share Link for the short version, or keep to 2 photos for DMs.");
+        }
+      } catch (e) {}
     }
 
     function renderTracks() {
@@ -1675,7 +1691,7 @@
     // Downscale an uploaded image file to a small JPEG data URL so it
     // fits inside a share-link URL. (Without this, custom photos stayed
     // only on the sender's device and recipients saw the presets.)
-    function fileToSmallJPEG(file, maxSize = 520, quality = 0.72) {
+    function fileToSmallJPEG(file, maxSize = 360, quality = 0.62) {
       return new Promise((resolve, reject) => {
         const url = URL.createObjectURL(file);
         const img = new Image();
@@ -1833,8 +1849,8 @@
           showToast("Short link copied! 🎄");
         } else {
           await copyTextToClipboard(url);
-          showToast(url.length > 8000
-            ? "Couldn't shorten — full link copied. It's long because of your photos, send the whole thing."
+          showToast(url.length > 1000
+            ? "Couldn't shorten — full link is " + url.length + " chars, over Instagram's ~1,000 limit. Keep to 2 photos for DMs, or try again for the short link."
             : "Link copied! (shortening was unavailable)");
         }
       } finally {
