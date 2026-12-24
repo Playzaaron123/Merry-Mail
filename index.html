@@ -320,9 +320,14 @@
     .cover-face, .inside-left-face {
       position: absolute;
       inset: 0;
+      /* -webkit- prefix is required for backface hiding on iOS Safari;
+         without it the cover face shows mirrored through the photos page. */
+      -webkit-backface-visibility: hidden;
       backface-visibility: hidden;
       border-radius: 6px 14px 14px 6px;
       overflow: hidden;
+      /* Stop the two faces z-fighting/showing through each other */
+      transform-style: preserve-3d;
     }
 
     .cover-face {
@@ -331,6 +336,15 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      transform: translateZ(1px);
+      /* Hard-kill the cover the moment the leaf passes edge-on.
+         Some mobile GPUs still render the backface (mirrored bow /
+         "Tap to Open") over the photos without this. */
+      transition: visibility 0s linear;
+    }
+    .book-wrapper.open .cover-face {
+      visibility: hidden;
+      transition: visibility 0s linear 0.42s; /* stays visible mid-flip, gone once face-on */
     }
 
     .pattern-layer {
@@ -377,7 +391,9 @@
       width: 150px;
       height: 150px;
       z-index: 2;
-      filter: drop-shadow(0 6px 10px rgba(0,0,0,0.4));
+      /* NOTE: no filter here on purpose — filter/backdrop-filter inside a
+         backface-hidden 3D face can force that face to be rendered by
+         flattening on some mobile browsers, leaking it through. */
       pointer-events: none;
     }
 
@@ -396,11 +412,11 @@
       letter-spacing: 0.04em;
       pointer-events: none;
       z-index: 4;
-      backdrop-filter: blur(4px);
+      /* no backdrop-filter (see .bow-svg note) */
     }
 
     .inside-left-face {
-      transform: rotateY(180deg);
+      transform: rotateY(180deg) translateZ(1px);
       background:
         radial-gradient(circle at 85% 8%, rgba(201,151,62,0.16), transparent 42%),
         radial-gradient(circle at 10% 92%, rgba(111,13,27,0.10), transparent 45%),
