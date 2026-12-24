@@ -280,6 +280,7 @@
       position: relative;
       width: var(--book-w);
       height: var(--book-h);
+      -webkit-transform-style: preserve-3d;
       transform-style: preserve-3d;
       transition: transform var(--transition);
     }
@@ -308,6 +309,7 @@
       position: absolute;
       inset: 0;
       transform-origin: left center;
+      -webkit-transform-style: preserve-3d;
       transform-style: preserve-3d;
       transition: transform var(--transition);
       z-index: 10;
@@ -722,7 +724,7 @@
         <!-- Base Right Page (Letter) -->
         <div class="page-base-right" title="Tap to flip page">
           <div class="letter-border">
-            <div class="letter-deco" aria-hidden="true">🎄</div>
+            <div class="letter-deco" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 L19 12 H15.5 L21 20 H3 L8.5 12 H5 Z" fill="#1e6b45"/><rect x="10.6" y="20" width="2.8" height="3" fill="#6d4c41"/><circle cx="12" cy="2.4" r="1.4" fill="#c9973e"/></svg></div>
             <div>
               <div id="cardTo" class="letter-to">Dearest Friend,</div>
               <div class="letter-divider" aria-hidden="true">✦ 🎄 ✦</div>
@@ -1158,27 +1160,23 @@
       }
     }
 
-    $("frontLeaf").addEventListener("click", () => {
-      const isMobile = window.matchMedia("(max-width: 960px)").matches;
-      if (!isMobile) {
-        setCardOpen(!isCardOpen);
-        return;
-      }
-      if (mobileStep === 0) {
-        applyMobileStep(1); // Cover flips open -> Photos (big, full page)
-      } else if (mobileStep === 1) {
-        applyMobileStep(2); // Photos page flips over -> Letter (big, full page)
-      } else if (mobileStep === 3) {
-        applyMobileStep(0); // Photos -> back to cover
-      }
-    });
-
-    $("bookWrapper").querySelector(".page-base-right").addEventListener("click", () => {
+    // PHONE: a tap ANYWHERE on the card advances one step. Listening on
+    // the wrapper (instead of only on whichever page is on top) is what
+    // guarantees the letter -> photos -> front flip-back works: in the
+    // letter step the flipping leaf technically sits over the letter in
+    // 3D space, and some phone browsers deliver the tap to it — with
+    // this handler the tap advances the flow wherever it lands.
+    let tapBusy = false;
+    $("bookWrapper").addEventListener("click", () => {
       const isMobile = window.matchMedia("(max-width: 960px)").matches;
       if (!isMobile) return;
-      if (mobileStep === 2) {
-        applyMobileStep(3); // Letter -> flips back to Photos
-      }
+      if (tapBusy) return;
+      tapBusy = true;
+      setTimeout(() => { tapBusy = false; }, 450); // ignore the same tap re-firing mid-flip
+      if (mobileStep === 0) applyMobileStep(1);       // cover -> photos
+      else if (mobileStep === 1) applyMobileStep(2);  // photos -> letter
+      else if (mobileStep === 2) applyMobileStep(3);  // letter -> photos
+      else if (mobileStep === 3) applyMobileStep(0);  // photos -> front cover
     });
 
     function setRecipientMode(enabled) {
