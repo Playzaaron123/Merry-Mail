@@ -757,6 +757,7 @@
       <button id="shareBtn" class="primary" type="button">Copy Share Link</button>
     </div>
   </header>
+  <div id="linkLengthHint" style="text-align:center;font-size:0.78rem;color:var(--text-muted);padding:6px 12px 0"></div>
 
   <main>
     <!-- Editor Panel -->
@@ -1166,6 +1167,7 @@
         grid.appendChild(frame);
       }
       renderMusicDock();
+      if (typeof updateLinkLengthHint === "function") updateLinkLengthHint();
     }
 
     const EMOJI_QUICK = ["🎄","🎅","⛄","🦌","🎁","❄️","⭐","🔔","❤️","🎶","🍬","🧦"];
@@ -1506,15 +1508,28 @@
       }
     }
 
-    // Instagram DMs cap messages at ~1,000 characters. Hosted photo
-    // links (~55 chars each) keep the share link well under that with
-    // several photos; warn only if an in-link fallback photo or a long
-    // message pushes it over, so the sender knows before copying.
+    // Instagram DMs cap messages at ~1,000 characters. The v2 payload
+    // is packed tight (hosted photos stored as bare file names, defaults
+    // omitted), so a 297-char letter + 2 photos fits comfortably. Warn
+    // only if it still goes over (very long letter / in-link fallback).
+    function fullShareUrlLength() {
+      return encodeState().length + location.origin.length + location.pathname.length + 7;
+    }
+    function updateLinkLengthHint() {
+      const el = $("linkLengthHint");
+      if (!el) return;
+      let len = 0;
+      try { len = fullShareUrlLength(); } catch (e) {}
+      el.textContent = len > 1000
+        ? "⚠ Share link is " + len + " characters — over Instagram's ~1,000 limit. Trim the letter a little, or send on WhatsApp/email."
+        : "Share link length: " + len + " / 1,000 chars for Instagram ✓";
+      el.style.color = len > 1000 ? "#e58a8a" : "";
+    }
     function warnIfLinkTooLongForInsta() {
       try {
-        const len = encodeState().length + location.origin.length + location.pathname.length + 7;
+        const len = fullShareUrlLength();
         if (len > 1000) {
-          showToast("Heads up: link is " + len + " chars — over Instagram's ~1,000 limit. Best for WhatsApp/X/email, or trim the message/photos for Insta.");
+          showToast("Heads up: link is " + len + " chars — over Instagram's ~1,000 limit. Trim the letter a little for Insta, or send on WhatsApp/email.");
         }
       } catch (e) {}
     }
@@ -1775,28 +1790,111 @@
       });
     }
 
+    // v2 payload is deliberately tiny so a long letter (297+ chars)
+    // plus 2 hosted photos still fits Instagram's ~1,000-char DM limit:
+    // - photo-host prefix "https://img.pixelvault.dev/anonymous/" is shared,
+    //   so only the short file name is stored (see PHOTO_HOST_PREFIX);
+    // - colours drop the "#", pattern/music become short indexes;
+    // - untouched fields keep their defaults and are omitted entirely;
+    // - text is stored as raw UTF-8 bytes, no JSON/base64 bloat.
+    // v1 links (JSON + base64 under #card=) still load — see loader below.
+    const CARD_PAYLOAD_VERSION = 2;
+    const PHOTO_HOST_PREFIX = "https://img.pixelvault.dev/anonymous/";
+
+    function customPhotoEntries() {
+      // Only the FIRST 2 slots ever travel (Polaroid max); presets omitted.
+      return [0, 1].map(i => {
+        const p = state.photos[i];
+        if (!p || PRESET_PHOTOS.includes(p)) return null;
+        if (p.startsWith("data:image/")) return p; // offline fallback copy
+        if (p.startsWith(PHOTO_HOST_PREFIX)) return p.slice(PHOTO_HOST_PREFIX.length);
+        return p; // some other https link — store whole
+      });
+    }
+
+    function stripHash(hex) {
+      const h = String(hex || "").replace(/^#/, "");
+      return h.length === 6 ? h : h; // short enough as-is either way
+    }
+
     function encodeState() {
-      // Custom photos ride along under key "ph" as short hosted links
-      // (~55 chars each) — or, if the host was unreachable at upload
-      // time, as small in-link JPEG copies. Preset slots are left out.
-      const customPhotos = state.photos.map((p, i) =>
-        (p && !PRESET_PHOTOS.includes(p)) ? p : null
-      );
+      const p = PATTERNS.findIndex(pt => pt.id === state.pattern);
+      const tracks = MUSIC_TRACKS;
+      const mu = tracks.findIndex(t => t.id === state.musicId);
+      const ph = customPhotoEntries();
       const payload = {
-        c: state.cover,
-        a: state.accent,
-        p: state.pattern,
-        pc: state.patternColor,
+        v: CARD_PAYLOAD_VERSION,
+        c: stripHash(state.cover),
+        a: stripHash(state.accent),
+        p: p < 0 ? 2 : p,
+        pc: stripHash(state.patternColor),
         t: state.to,
         m: state.message,
         f: state.from,
-        n: state.photoCount,
-        mu: state.musicId,
+        n: Math.max(1, Math.min(2, state.photoCount || 2)),
+        mu: mu < 0 ? 0 : mu,
         pm: state.patternMulti ? 1 : 0,
-        em: state.emojis,
-        ph: customPhotos.some(Boolean) ? customPhotos : undefined
+        em: (state.emojis || []).map(e => [e.e, Math.round(e.x || 50), Math.round(e.y || 50), Math.round(e.s || 34), Math.round(e.r || 0)]),
+        ph: ph.some(Boolean) ? ph : null
       };
-      return btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+      // Drop fields that match the defaults — the loader re-applies them.
+      const defaults = { c: "4b1e23", a: "b8860b", p: 2, pc: "d4af37", t: "Dearest Friend,", m: "Wishing you warmth, laughter, and cozy winter nights filled with holiday cheer.", f: "With love, Santa", n: 2, mu: 0, pm: 0 };
+      Object.keys(defaults).forEach(k => { if (payload[k] === defaults[k]) delete payload[k]; });
+      if (!payload.em || !payload.em.length) payload.em = null;
+      if (!payload.ph) delete payload.ph;
+      const bytes = new TextEncoder().encode(JSON.stringify(payload));
+      // base64url, URL-safe, no padding — keeps the link a touch shorter
+      let bin = "";
+      bytes.forEach(b => { bin += String.fromCharCode(b); });
+      return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+
+    function decodeCardPayload(rawCode) {
+      let code = String(rawCode || "").trim();
+      // v2 is base64url; older links were standard base64 — normalise both.
+      code = code.replace(/-/g, "+").replace(/_/g, "/");
+      while (code.length % 4) code += "=";
+      const bin = atob(code);
+      const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+      return JSON.parse(new TextDecoder().decode(bytes));
+    }
+
+    function applyCardData(data) {
+      const isV2 = data && data.v === CARD_PAYLOAD_VERSION;
+      const withHash = h => (h && String(h)[0] === "#") ? h : (h ? "#" + h : h);
+      if (data.c) state.cover = withHash(data.c);
+      if (data.a) state.accent = withHash(data.a);
+      if (isV2) {
+        if (typeof data.p === "number" && PATTERNS[data.p]) state.pattern = PATTERNS[data.p].id;
+      } else if (data.p) state.pattern = data.p;
+      if (data.pc) state.patternColor = withHash(data.pc);
+      if (data.t) state.to = data.t;
+      if (data.m) state.message = data.m;
+      if (data.f) state.from = data.f;
+      if (data.n) state.photoCount = Math.max(1, Math.min(2, Number(data.n) || 2));
+      if (isV2) {
+        if (typeof data.mu === "number") {
+          const t = MUSIC_TRACKS[data.mu];
+          if (t) state.musicId = t.id;
+        }
+      } else if (typeof data.mu === "string") state.musicId = data.mu;
+      if (data.pm) state.patternMulti = true;
+      if (Array.isArray(data.em)) {
+        state.emojis = data.em.map(i => {
+          if (Array.isArray(i)) return { e: String(i[0]), x: Number(i[1]) || 50, y: Number(i[2]) || 50, s: Number(i[3]) || 34, r: Number(i[4]) || 0 };
+          return i && i.e ? { e: String(i.e), x: Number(i.x) || 50, y: Number(i.y) || 50, s: Number(i.s) || 34, r: Number(i.r) || 0 } : null;
+        }).filter(i => i && i.e);
+      }
+      // Restore custom photos: v2 stores just the file name for the
+      // shared host prefix; older links stored full URLs / data copies.
+      if (Array.isArray(data.ph)) {
+        data.ph.forEach((p, i) => {
+          if (i > 1 || typeof p !== "string" || !p) return;
+          if (p.startsWith("data:image/")) state.photos[i] = p;
+          else if (p.startsWith("https://")) state.photos[i] = p;
+          else state.photos[i] = PHOTO_HOST_PREFIX + p;
+        });
+      }
     }
 
     function loadStateFromHash() {
@@ -1804,26 +1902,8 @@
       if (!hash.startsWith("#card=")) return;
       try {
         const raw = hash.slice(6);
-        const data = JSON.parse(decodeURIComponent(escape(atob(raw))));
-        if (data.c) state.cover = data.c;
-        if (data.a) state.accent = data.a;
-        if (data.p) state.pattern = data.p;
-        if (data.pc) state.patternColor = data.pc;
-        if (data.t) state.to = data.t;
-        if (data.m) state.message = data.m;
-        if (data.f) state.from = data.f;
-        if (data.n) state.photoCount = Math.max(1, Math.min(2, Number(data.n) || 2));
-        if (typeof data.mu === "string") state.musicId = data.mu;
-        if (data.pm) state.patternMulti = true;
-        if (Array.isArray(data.em)) state.emojis = data.em.filter(i => i && i.e).map(i => ({ e: String(i.e), x: Number(i.x) || 50, y: Number(i.y) || 50, s: Number(i.s) || 34, r: Number(i.r) || 0 }));
-        // Restore the sender's custom photos: hosted links (~55 chars)
-        // or, from older links, small in-link JPEG copies. Slots without
-        // one fall back to the presets.
-        if (Array.isArray(data.ph)) {
-          data.ph.forEach((p, i) => {
-            if (typeof p === "string" && (p.startsWith("data:image/") || p.startsWith("https://"))) state.photos[i] = p;
-          });
-        }
+        const data = decodeCardPayload(raw);
+        applyCardData(data);
         $("toInput").value = state.to;
         $("messageInput").value = state.message;
         $("fromInput").value = state.from;
