@@ -1041,7 +1041,9 @@
       if (!rect.width) return;
       emojiDrag = { el, idx: Number(el.dataset.idx), rect, moved: false };
       el.classList.add("dragging");
-      ev.preventDefault();
+      // NOTE: no preventDefault() here — on real phones it can swallow
+      // the tap and make the card feel like it won't open. Dragging
+      // still works via pointermove; the tiny jitter is harmless.
     });
     document.addEventListener("pointermove", (ev) => {
       if (!emojiDrag) return;
@@ -1300,9 +1302,7 @@
     // 3D space, and some phone browsers deliver the tap to it — with
     // this handler the tap advances the flow wherever it lands.
     let tapBusy = false;
-    $("bookWrapper").addEventListener("click", () => {
-      const isMobile = window.matchMedia("(max-width: 960px)").matches;
-      if (!isMobile) return;
+    function advanceMobileStep() {
       if (tapBusy) return;
       tapBusy = true;
       setTimeout(() => { tapBusy = false; }, 450); // ignore the same tap re-firing mid-flip
@@ -1310,6 +1310,18 @@
       else if (mobileStep === 1) applyMobileStep(2);  // photos -> letter
       else if (mobileStep === 2) applyMobileStep(3);  // letter -> photos
       else if (mobileStep === 3) applyMobileStep(0);  // photos -> front cover
+    }
+    // Listen on pointerup as well as click: some phone browsers delay or
+    // drop click after touch, which made the card feel stuck shut.
+    // pointerup + the busy-guard means one tap still advances one step.
+    $("bookWrapper").addEventListener("pointerup", (e) => {
+      if (!window.matchMedia("(max-width: 960px)").matches) return;
+      if (emojiDrag) return; // dragging an emoji shouldn't flip the page
+      advanceMobileStep();
+    });
+    $("bookWrapper").addEventListener("click", () => {
+      if (!window.matchMedia("(max-width: 960px)").matches) return;
+      advanceMobileStep(); // busy-guard absorbs the click that follows a pointerup
     });
 
     function setRecipientMode(enabled) {
