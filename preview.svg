@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#fdfaf5"/>
+  <rect x="28" y="28" width="1144" height="574" rx="16" fill="none" stroke="#6F0D1B" stroke-width="4"/>
+  <rect x="44" y="44" width="1112" height="542" rx="12" fill="none" stroke="#b8860b" stroke-width="2"/>
+  <text x="120" y="165" font-family="Georgia, serif" font-size="32" fill="#96691e" font-weight="bold">Merry Mail</text>
+  <text x="120" y="245" font-family="Georgia, serif" font-size="54" fill="#2b211a" font-weight="bold">You've been sent</text>
+  <text x="120" y="318" font-family="Georgia, serif" font-size="54" fill="#6F0D1B" font-weight="bold">a Christmas card.</text>
+  <text x="120" y="400" font-family="Georgia, serif" font-size="30" fill="#2b211a">Open the link to unwrap it</text>
+  <text x="120" y="444" font-family="Georgia, serif" font-size="30" fill="#2b211a">and read the note inside.</text>
+  <g>
+    <rect x="800" y="235" width="270" height="240" rx="16" fill="#9d1c26" stroke="#5a0f19" stroke-width="4"/>
+    <rect x="800" y="305" width="270" height="36" fill="#b8860b"/>
+    <rect x="917" y="235" width="36" height="240" fill="#c9973e"/>
+    <ellipse cx="885" cy="218" rx="50" ry="40" fill="none" stroke="#b8860b" stroke-width="14"/>
+    <ellipse cx="985" cy="218" rx="50" ry="40" fill="none" stroke="#b8860b" stroke-width="14"/>
+    <ellipse cx="935" cy="250" rx="17" ry="17" fill="#96691e"/>
+    <g fill="#fdfaf5"><circle cx="835" cy="275" r="4"/><circle cx="850" cy="390" r="3.5"/><circle cx="1025" cy="285" r="4"/><circle cx="1040" cy="405" r="3.5"/><circle cx="830" cy="440" r="4"/><circle cx="970" cy="445" r="3.5"/></g>
+  </g>
+  <text x="600" y="545" text-anchor="middle" font-family="Georgia, serif" font-size="24" fill="#96691e">Tap to open · Merry Mail</text>
+</svg>
