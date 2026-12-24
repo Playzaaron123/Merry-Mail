@@ -370,6 +370,23 @@
       background-position: center;
       background-size: contain;
     }
+    /* On-letter emoji handles (editor only): a rotate handle at top and a
+       resize handle at bottom-right, so size/angle are adjusted right on
+       the letter with live feedback instead of via the panel below. */
+    .emoji-handle-rot, .emoji-handle-res {
+      position: absolute; width: 26px; height: 26px; border-radius: 50%;
+      background: #c9973e; color: #111; border: 2px solid #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 15px; font-weight: 700; line-height: 1; z-index: 6; touch-action: none;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.4); user-select: none; -webkit-user-select: none;
+    }
+    .emoji-handle-rot { top: -30px; left: 50%; transform: translateX(-50%); cursor: grab; }
+    .emoji-handle-rot:active { cursor: grabbing; }
+    .emoji-handle-res { bottom: -14px; right: -14px; cursor: nwse-resize; }
+    .emoji-stem {
+      position: absolute; top: -8px; left: 50%; width: 2px; height: 22px;
+      background: #c9973e; transform: translateX(-50%); z-index: 5;
+    }
     .pattern-custom-row {
       display: flex; align-items: center; gap: 10px; margin-top: 10px;
       font-size: 0.78rem; color: var(--text-muted);
@@ -763,7 +780,7 @@
             <button id="emojiDeleteBtn" type="button" style="background:#6F0D1B;border-color:#6F0D1B;color:#fff">Delete</button>
           </div>
         </div>
-        <div style="font-size:0.72rem;color:var(--text-muted);margin-top:6px">Tip: open the card, tap/drag an emoji on the letter to select &amp; move it, then use Size/Rotate above. Double-click an emoji to remove it.</div>
+        <div style="font-size:0.72rem;color:var(--text-muted);margin-top:6px">Tip: open the card, tap an emoji to select it — then drag it to move, drag the gold ↻ handle (top) to rotate, or the ⤢ handle (bottom-right) to resize, all right on the letter. The Size/Rotate sliders above fine-tune the same thing. Double-click an emoji to remove it.</div>
       </div>
 
       <div class="section">
@@ -936,15 +953,22 @@
     const MULTI_PALETTE = ["#d63a4a", "#f2c14e", "#4caf7d", "#5b8def", "#f4ece1", "#e07b54", "#9b7bd4", "#3ec6c6"];
 
     function garlandSVG(colors) {
+      // A proper strand of Christmas lights: dark wire swooping across,
+      // each bulb a coloured teardrop with a little socket, a halftone
+      // glow and a white highlight so it reads as a lit bulb.
       const pick = i => encodeURIComponent(colors[i % colors.length]);
       let bulbs = "";
-      // Bulbs hang along a swooping wire; each is a teardrop light with a cap
-      const pts = [[10,10],[23,22],[36,28],[49,28],[62,22],[75,10]];
+      const pts = [[9,9],[22,20],[35,26],[48,28],[61,26],[74,20],[84,9]];
       pts.forEach((p, i) => {
         const c = pick(i);
-        bulbs += `%3Cline x1='${p[0]}' y1='${p[1]}' x2='${p[0]}' y2='${p[1] + 6}' stroke='%231a1a1a' stroke-width='2.4'/%3E%3Cpath d='M${p[0]} ${p[1] + 6} c -6 6 -6 12 0 16 c 6 -4 6 -10 0 -16z' fill='${c}'/%3E%3Ccircle cx='${p[0] - 2}' cy='${p[1] + 15}' r='1.8' fill='%23ffffff' opacity='0.9'/%3E`;
+        const x = p[0], y = p[1];
+        bulbs += `%3Ccircle cx='${x}' cy='${y + 13}' r='9' fill='${c}' opacity='0.28'/%3E`;
+        bulbs += `%3Cline x1='${x}' y1='${y}' x2='${x}' y2='${y + 6}' stroke='%23111111' stroke-width='2.6'/%3E`;
+        bulbs += `%3Crect x='${x - 3}' y='${y + 4}' width='6' height='5' rx='1.5' fill='%23222222'/%3E`;
+        bulbs += `%3Cpath d='M${x} ${y + 9} c -6 6 -6 13 0 17 c 6 -4 6 -11 0 -17z' fill='${c}'/%3E`;
+        bulbs += `%3Ccircle cx='${x - 2.2}' cy='${y + 19}' r='1.9' fill='%23ffffff' opacity='0.95'/%3E`;
       });
-      return `%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 85 44'%3E%3Cpath d='M2 4 Q42 42 83 4' fill='none' stroke='%232e4a3a' stroke-width='3' stroke-linecap='round' opacity='0.85'/%3E${bulbs}%3C/svg%3E`;
+      return `%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 93 52'%3E%3Cpath d='M2 3 Q46 44 91 3' fill='none' stroke='%231b2a20' stroke-width='3.4' stroke-linecap='round'/%3E${bulbs}%3C/svg%3E`;
     }
 
     function patternTileSVG(patternId, colorList) {
@@ -1011,8 +1035,8 @@
       const W = (face.clientWidth || 360) - 32;   // minus padding both sides
       const H = (face.clientHeight || 490) - 32;
       const isMobile = window.matchMedia("(max-width: 960px)").matches;
-      const motif = patternId === "garland" ? (isMobile ? 44 : 72) : (isMobile ? 22 : 30);
-      const spread = patternId === "garland" ? 1.3 : 1.7;
+      const motif = patternId === "garland" ? (isMobile ? 58 : 84) : (isMobile ? 22 : 30);
+      const spread = patternId === "garland" ? 1.45 : 1.7;
       const cols = Math.max(2, Math.floor(W / (motif * spread)));
       const rows = Math.max(2, Math.floor(H / (motif * spread)));
       const inner = document.createElement("div");
@@ -1078,7 +1102,25 @@
         el.style.left = item.x + "%";
         el.style.top = item.y + "%";
         applyEmojiTransform(el, item);
-        el.title = document.body.classList.contains("recipient-mode") ? "" : "Drag to move · tap to resize/rotate · double-click to remove";
+        const isEditor = !document.body.classList.contains("recipient-mode");
+        el.title = isEditor ? "Drag to move · use the gold handles to rotate/resize · double-click to remove" : "";
+        if (isEditor && idx === selectedEmojiIdx) {
+          const stem = document.createElement("div");
+          stem.className = "emoji-stem";
+          const rot = document.createElement("div");
+          rot.className = "emoji-handle-rot";
+          rot.dataset.role = "rotate";
+          rot.dataset.idx = idx;
+          rot.textContent = "↻";
+          rot.title = "Drag to rotate";
+          const res = document.createElement("div");
+          res.className = "emoji-handle-res";
+          res.dataset.role = "resize";
+          res.dataset.idx = idx;
+          res.textContent = "⤢";
+          res.title = "Drag to resize";
+          el.append(stem, rot, res);
+        }
         layer.appendChild(el);
       });
     }
@@ -1151,21 +1193,38 @@
       renderEmojiList();
       renderLetterEmojis();
       renderEmojiControls();
-      showToast("Emoji added — drag it on the letter, then resize/rotate below");
+      showToast("Emoji added — drag it on the letter; gold handles resize & rotate");
     }
 
     // Drag emojis around the letter (editor only) + double-click to remove.
     // Positions are stored as % of the page so they survive phone/desktop sizes.
+    // The gold handles on the selected emoji rotate (drag the top handle
+    // around its centre) and resize (drag the corner handle in/out) — all
+    // live on the letter, with the panel sliders kept as a fine-tune backup.
     let emojiDrag = null;
     document.addEventListener("pointerdown", (ev) => {
       if (document.body.classList.contains("recipient-mode")) return;
+      const handle = ev.target.closest ? ev.target.closest(".emoji-handle-rot, .emoji-handle-res") : null;
       const el = ev.target.closest ? ev.target.closest(".letter-emoji") : null;
       if (!el) return;
       const layer = $("letterEmojiLayer");
       const rect = layer.getBoundingClientRect();
       if (!rect.width) return;
-      emojiDrag = { el, idx: Number(el.dataset.idx), rect, moved: false };
-      selectedEmojiIdx = emojiDrag.idx;
+      const idx = Number(el.dataset.idx);
+      const item = state.emojis[idx];
+      if (!item) return;
+      const cx = rect.left + (item.x / 100) * rect.width;
+      const cy = rect.top + (item.y / 100) * rect.height;
+      emojiDrag = {
+        el, idx, rect, mode: handle ? handle.dataset.role : "move",
+        cx, cy,
+        startDist: Math.hypot(ev.clientX - cx, ev.clientY - cy) || 1,
+        startSize: item.s || 34,
+        startAngle: Math.atan2(ev.clientY - cy, ev.clientX - cx) * 180 / Math.PI,
+        startRot: item.r || 0,
+        moved: false
+      };
+      selectedEmojiIdx = idx;
       renderEmojiControls();
       el.classList.add("dragging");
       // NOTE: no preventDefault() here — on real phones it can swallow
@@ -1174,13 +1233,29 @@
     });
     document.addEventListener("pointermove", (ev) => {
       if (!emojiDrag) return;
-      const { el, idx, rect } = emojiDrag;
-      const x = Math.min(96, Math.max(4, ((ev.clientX - rect.left) / rect.width) * 100));
-      const y = Math.min(96, Math.max(4, ((ev.clientY - rect.top) / rect.height) * 100));
-      if (state.emojis[idx]) { state.emojis[idx].x = Math.round(x * 10) / 10; state.emojis[idx].y = Math.round(y * 10) / 10; }
-      el.style.left = x + "%";
-      el.style.top = y + "%";
+      const { el, idx, rect, mode, cx, cy, startDist, startSize, startAngle, startRot } = emojiDrag;
+      const item = state.emojis[idx];
+      if (!item) return;
+      if (mode === "move") {
+        const x = Math.min(96, Math.max(4, ((ev.clientX - rect.left) / rect.width) * 100));
+        const y = Math.min(96, Math.max(4, ((ev.clientY - rect.top) / rect.height) * 100));
+        item.x = Math.round(x * 10) / 10;
+        item.y = Math.round(y * 10) / 10;
+        el.style.left = x + "%";
+        el.style.top = y + "%";
+      } else if (mode === "rotate") {
+        const ang = Math.atan2(ev.clientY - cy, ev.clientX - cx) * 180 / Math.PI;
+        let r = startRot + (ang - startAngle);
+        r = ((r + 180) % 360 + 360) % 360 - 180;
+        item.r = Math.round(r);
+        applyEmojiTransform(el, item);
+      } else if (mode === "resize") {
+        const d = Math.hypot(ev.clientX - cx, ev.clientY - cy);
+        item.s = Math.round(Math.min(110, Math.max(12, startSize * (d / startDist))));
+        applyEmojiTransform(el, item);
+      }
       emojiDrag.moved = true;
+      renderEmojiControls();
     });
     document.addEventListener("pointerup", () => {
       if (!emojiDrag) return;
@@ -1433,14 +1508,18 @@
     // letter step the flipping leaf technically sits over the letter in
     // 3D space, and some phone browsers deliver the tap to it — with
     // this handler the tap advances the flow wherever it lands.
-    let tapBusy = false;
     let suppressAdvanceUntil = 0;
+    let lastAdvanceAt = 0;
     function advanceCard() {
       // Dragging/tapping an emoji on the letter must never flip the page
       if (Date.now() < suppressAdvanceUntil) return;
-      if (tapBusy) return;
-      tapBusy = true;
-      setTimeout(() => { tapBusy = false; }, 450); // ignore the same tap re-firing mid-flip
+      // One physical click produces BOTH a pointerup and a click. If the
+      // second event lands after a short timeout it toggles again and the
+      // card looks shut — the bug that broke desktop opening. Debounce by
+      // timestamp (long window) instead, so a click can never double-fire.
+      const now = Date.now();
+      if (now - lastAdvanceAt < 900) return;
+      lastAdvanceAt = now;
       const isMobile = window.matchMedia("(max-width: 960px)").matches;
       if (!isMobile) {
         setCardOpen(!isCardOpen); // DESKTOP: click the card to open/close
@@ -1451,17 +1530,25 @@
       else if (mobileStep === 2) applyMobileStep(3);  // letter -> photos
       else if (mobileStep === 3) applyMobileStep(0);  // photos -> front cover
     }
-    // Listen on pointerup as well as click: some phone browsers delay or
-    // drop click after touch, which made the card feel stuck shut.
-    // pointerup + the busy-guard means one tap still advances one step.
+    // DESKTOP: click ONLY (pointerup here caused the open-then-immediately-
+    // shut double toggle above).
+    $("bookWrapper").addEventListener("click", (e) => {
+      if (window.matchMedia("(max-width: 960px)").matches) return; // phone uses pointerup below
+      if (e.target.closest && e.target.closest(".letter-emoji")) return;
+      advanceCard();
+    });
+    // PHONE: pointerup as well, because some phone browsers delay/drop click
+    // after touch. The timestamp debounce absorbs the follow-up click.
     $("bookWrapper").addEventListener("pointerup", (e) => {
+      if (!window.matchMedia("(max-width: 960px)").matches) return;
       if (emojiDrag) return; // dragging an emoji shouldn't flip the page
       if (e.target.closest && e.target.closest(".letter-emoji")) return;
       advanceCard();
     });
     $("bookWrapper").addEventListener("click", (e) => {
+      if (!window.matchMedia("(max-width: 960px)").matches) return;
       if (e.target.closest && e.target.closest(".letter-emoji")) return;
-      advanceCard(); // busy-guard absorbs the click that follows a pointerup
+      advanceCard();
     });
 
     function setRecipientMode(enabled) {
