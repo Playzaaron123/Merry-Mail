@@ -239,10 +239,16 @@
       font-size: 0.76rem;
     }
     .photo-slot-row img {
-      width: 34px;
-      height: 34px;
+      width: 38px;
+      height: 38px;
       object-fit: cover;
-      border-radius: 6px;
+      border-radius: 2px;
+      background: #fff;
+      padding: 3px 3px 9px;
+      box-sizing: border-box;
+      transform: rotate(-3deg);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.45);
+      flex: none;
     }
 
     .track-list { display: flex; flex-direction: column; gap: 8px; }
@@ -518,29 +524,43 @@
       display: grid;
       gap: 10px;
     }
-    .photo-grid.count-1 { grid-template-columns: 1fr; }
-    .photo-grid.count-2 { grid-template-columns: 1fr; grid-template-rows: minmax(0,1fr) minmax(0,1fr); }
-    .photo-grid.count-3 { grid-template-columns: 1fr 1fr; grid-template-rows: minmax(0,1fr) minmax(0,1fr); }
-    .photo-grid.count-3 .photo-frame:first-child { grid-column: 1 / -1; }
-    .photo-grid.count-4 { grid-template-columns: 1fr 1fr; grid-template-rows: minmax(0,1fr) minmax(0,1fr); }
+    .photo-grid.count-1 { grid-template-columns: 1fr; grid-template-rows: minmax(0,1fr); padding: 6px 8%; }
+    .photo-grid.count-2 { grid-template-columns: 1fr; grid-template-rows: minmax(0,1fr) minmax(0,1fr); padding: 4px 5%; }
 
+    /* Polaroid look: white border, thick bottom edge with a little
+       handwritten caption, soft shadow, and a playful tilt. */
     .photo-frame {
-      background: #fff;
-      padding: 6px;
-      border-radius: 6px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.14);
+      background: #fffdf8;
+      padding: 8px 8px 0;
+      border-radius: 3px;
+      box-shadow: 0 8px 20px rgba(60,40,20,0.28), 0 2px 5px rgba(60,40,20,0.18);
       overflow: hidden;
       display: flex;
-      align-items: center;
-      justify-content: center;
+      flex-direction: column;
       min-height: 0;
       min-width: 0;
     }
+    .photo-grid .photo-frame:nth-child(odd) { transform: rotate(-1.8deg); }
+    .photo-grid .photo-frame:nth-child(even) { transform: rotate(1.5deg); }
     .photo-frame img {
       width: 100%;
-      height: 100%;
+      flex: 1 1 auto;
+      min-height: 0;
       object-fit: cover;
-      border-radius: 3px;
+      border-radius: 1px;
+      background: #e9e2d4;
+    }
+    .polaroid-caption {
+      flex: none;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "Dancing Script", cursive;
+      font-size: 1rem;
+      line-height: 1;
+      color: #5c4632;
+      white-space: nowrap;
     }
 
     .page-base-right {
@@ -811,12 +831,10 @@
 
       <div class="section">
         <h3>5. Photos (Left Page)</h3>
-        <label class="field-label" for="photoCountSelect">Number of photo slots</label>
+        <label class="field-label" for="photoCountSelect">Polaroid photo slots (max 2 — keeps the share link short enough for Instagram)</label>
         <select id="photoCountSelect">
           <option value="1">1 Photo</option>
-          <option value="2">2 Photos</option>
-          <option value="3">3 Photos</option>
-          <option value="4" selected>4 Photos</option>
+          <option value="2" selected>2 Photos</option>
         </select>
         <div id="photoSlotList" class="photo-slot-list"></div>
       </div>
@@ -941,7 +959,7 @@
       to: "Dearest Friend,",
       message: "Wishing you warmth, laughter, and cozy winter nights filled with holiday cheer.",
       from: "With love, Santa",
-      photoCount: 4,
+      photoCount: 2,
       photos: [...PRESET_PHOTOS],
       musicId: "last-christmas",
       emojis: [],
@@ -1131,15 +1149,20 @@
       renderLetterEmojis();
 
       const grid = $("photoGrid");
-      grid.className = `photo-grid count-${state.photoCount}`;
+      const count = Math.max(1, Math.min(2, state.photoCount || 2));
+      grid.className = `photo-grid count-${count}`;
       grid.innerHTML = "";
-      for (let i = 0; i < state.photoCount; i++) {
+      const captions = ["our christmas ♥", "merry & bright ♥"];
+      for (let i = 0; i < count; i++) {
         const frame = document.createElement("div");
         frame.className = "photo-frame";
         const img = document.createElement("img");
         img.src = state.photos[i] || PRESET_PHOTOS[i % PRESET_PHOTOS.length];
         img.alt = `Holiday photo ${i + 1}`;
-        frame.appendChild(img);
+        const cap = document.createElement("div");
+        cap.className = "polaroid-caption";
+        cap.textContent = captions[i % captions.length];
+        frame.append(img, cap);
         grid.appendChild(frame);
       }
       renderMusicDock();
@@ -1396,7 +1419,8 @@
     function renderPhotoSlots() {
       const list = $("photoSlotList");
       list.innerHTML = "";
-      for (let i = 0; i < state.photoCount; i++) {
+      const count = Math.max(1, Math.min(2, state.photoCount || 2));
+      for (let i = 0; i < count; i++) {
         const row = document.createElement("div");
         row.className = "photo-slot-row";
         const thumb = document.createElement("img");
@@ -1788,7 +1812,7 @@
         if (data.t) state.to = data.t;
         if (data.m) state.message = data.m;
         if (data.f) state.from = data.f;
-        if (data.n) state.photoCount = Number(data.n);
+        if (data.n) state.photoCount = Math.max(1, Math.min(2, Number(data.n) || 2));
         if (typeof data.mu === "string") state.musicId = data.mu;
         if (data.pm) state.patternMulti = true;
         if (Array.isArray(data.em)) state.emojis = data.em.filter(i => i && i.e).map(i => ({ e: String(i.e), x: Number(i.x) || 50, y: Number(i.y) || 50, s: Number(i.s) || 34, r: Number(i.r) || 0 }));
@@ -1938,7 +1962,7 @@
     $("messageInput").addEventListener("input", (e) => { state.message = e.target.value; renderCard(); });
     $("fromInput").addEventListener("input", (e) => { state.from = e.target.value; renderCard(); });
     $("photoCountSelect").addEventListener("change", (e) => {
-      state.photoCount = Number(e.target.value);
+      state.photoCount = Math.max(1, Math.min(2, Number(e.target.value) || 2));
       renderPhotoSlots();
       renderCard();
     });
