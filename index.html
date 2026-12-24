@@ -380,7 +380,15 @@
       font-size: 15px; font-weight: 700; line-height: 1; z-index: 6; touch-action: none;
       box-shadow: 0 2px 6px rgba(0,0,0,0.4); user-select: none; -webkit-user-select: none;
     }
-    .emoji-handle-rot { top: -30px; left: 50%; transform: translateX(-50%); cursor: grab; }
+    .emoji-handle-rot { top: -34px; left: 50%; transform: translateX(-50%); cursor: grab; }
+    /* Handles exist on every editor emoji; only the selected one's show.
+       Toggling visibility in place (instead of rebuilding the letter)
+       is what makes clicking emoji #2 reliably grabbable. */
+    .letter-emoji .emoji-stem, .letter-emoji .emoji-handle-rot, .letter-emoji .emoji-handle-res { display: none; }
+    body:not(.recipient-mode) .letter-emoji.selected .emoji-stem,
+    body:not(.recipient-mode) .letter-emoji.selected .emoji-handle-rot,
+    body:not(.recipient-mode) .letter-emoji.selected .emoji-handle-res { display: flex; }
+    body:not(.recipient-mode) .letter-emoji.selected .emoji-stem { display: block; }
     .emoji-handle-rot:active { cursor: grabbing; }
     .emoji-handle-res { bottom: -14px; right: -14px; cursor: nwse-resize; }
     .emoji-stem {
@@ -1104,7 +1112,10 @@
         applyEmojiTransform(el, item);
         const isEditor = !document.body.classList.contains("recipient-mode");
         el.title = isEditor ? "Drag to move · use the gold handles to rotate/resize · double-click to remove" : "";
-        if (isEditor && idx === selectedEmojiIdx) {
+        if (isEditor) {
+          // Handles live on EVERY emoji (shown/hidden by .selected class).
+          // Never rebuild the letter mid-gesture — that's what stranded
+          // the handles on the first emoji ever added.
           const stem = document.createElement("div");
           stem.className = "emoji-stem";
           const rot = document.createElement("div");
@@ -1224,18 +1235,16 @@
         startRot: item.r || 0,
         moved: false
       };
-      if (selectedEmojiIdx !== idx) {
-        // Clicking a DIFFERENT emoji must move the selection (and its
-        // gold rotate/resize handles) onto that emoji. Previously only
-        // the panel updated, so the handles stayed on the first emoji
-        // ever added and the clicked one couldn't be rotated/resized.
-        selectedEmojiIdx = idx;
-        renderLetterEmojis();
-        const fresh = layer.querySelector(`.letter-emoji[data-idx="${idx}"]`);
-        if (fresh) emojiDrag.el = fresh;
-      }
+      // Select IN PLACE — no re-render mid-gesture. The old code rebuilt
+      // the whole letter here, destroying the element being dragged, so
+      // clicking emoji #2 selected it but the drag (and its handles)
+      // never actually started. Pointer capture keeps move/up flowing
+      // to us even if the cursor leaves the letter.
+      selectedEmojiIdx = idx;
+      layer.querySelectorAll(".letter-emoji").forEach(n => n.classList.toggle("selected", Number(n.dataset.idx) === idx));
+      try { el.setPointerCapture(ev.pointerId); } catch (e) {}
       renderEmojiControls();
-      emojiDrag.el.classList.add("dragging");
+      el.classList.add("dragging");
       // NOTE: no preventDefault() here — on real phones it can swallow
       // the tap and make the card feel like it won't open. Dragging
       // still works via pointermove; the tiny jitter is harmless.
@@ -1264,15 +1273,16 @@
         applyEmojiTransform(el, item);
       }
       emojiDrag.moved = true;
-      renderEmojiControls();
+      // NOTE: deliberately NO renderLetterEmojis()/renderEmojiControls()
+      // here — rebuilding the letter every pointermove was killing the
+      // active drag (and its handles) on the real mouse.
     });
     document.addEventListener("pointerup", () => {
       if (!emojiDrag) return;
       emojiDrag.el.classList.remove("dragging");
       emojiDrag = null;
       suppressAdvanceUntil = Date.now() + 600; // the tap that moved an emoji must not flip the page
-      renderEmojiControls();
-      renderEmojiList();
+      // NO re-render here either: selection + handles stay exactly as-is.
     });
     document.addEventListener("dblclick", (ev) => {
       if (document.body.classList.contains("recipient-mode")) return;
@@ -1682,13 +1692,15 @@
       renderCard();
     });
 
-    // Emoji size / rotate controls (act on the currently selected emoji)
+    // Emoji size / rotate controls (act on the currently selected emoji).
+    // Update the letter emoji IN PLACE — rebuilding the letter on every
+    // slider tick was flickering away the handles mid-adjustment.
     function updateSelectedEmoji(mutator) {
       const item = state.emojis[selectedEmojiIdx];
       if (!item) return;
       mutator(item);
-      renderLetterEmojis();
-      renderEmojiControls();
+      const el = document.querySelector(`.letter-emoji[data-idx="${selectedEmojiIdx}"]`);
+      if (el) applyEmojiTransform(el, item);
     }
     $("emojiSizeRange").addEventListener("input", (e) => {
       updateSelectedEmoji(item => { item.s = Number(e.target.value); });
