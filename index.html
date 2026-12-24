@@ -1435,15 +1435,34 @@
         input.addEventListener("change", async (e) => {
           const file = e.target.files?.[0];
           if (!file) return;
-          // Shrink the upload before keeping it: share links carry the
-          // photos inside the URL, and a full-size phone photo would make
-          // the link millions of characters long (and unsendable). We
-          // Downscale to ~200px JPEG — the slot only displays it small,
-          // and this keeps even the FULL link (no shortener needed)
-          // inside Instagram's ~1,000-char DM limit with several photos.
+          // Keep photos OUT of the link text itself: baking even a tiny
+          // photo into the URL makes it thousands of characters (over
+          // Instagram's ~1,000-char DM limit). Instead we shrink the
+          // photo for display, then upload that small copy to a free
+          // host and store only its short link (~55 chars) in the card.
+          // 2–4 such links keep the whole share link well under 1,000.
+          // If the upload can't be reached we fall back to the old
+          // in-link copy so the photo is never lost.
+          const originalLabel = addBtn.textContent;
+          addBtn.disabled = true;
+          addBtn.textContent = "Adding…";
           try {
-            const dataUrl = await fileToSmallJPEG(file, 200, 0.55);
-            state.photos[i] = dataUrl;
+            const dataUrl = await fileToSmallJPEG(file, 720, 0.8);
+            let hostedUrl = null;
+            try {
+              hostedUrl = await uploadPhotoToHost(dataUrl);
+            } catch (upErr) { /* fall through to the in-link copy below */ }
+            state.photos[i] = hostedUrl || dataUrl;
+            renderPhotoSlots();
+            renderCard();
+            if (hostedUrl) {
+              showToast(hostedUrl.length < 80
+                ? "Photo added — link stays short 💌"
+                : "Photo added");
+            } else {
+              showToast("Photo added (host unreachable — kept inside the link, which makes it longer)");
+              warnIfLinkTooLongForInsta();
+            }
           } catch (err) {
             const reader = new FileReader();
             reader.onload = () => {
@@ -1453,21 +1472,20 @@
               showToast("Photo added (large — share link may be very long)");
             };
             reader.readAsDataURL(file);
-            return;
+          } finally {
+            addBtn.disabled = false;
+            addBtn.textContent = originalLabel;
           }
-          renderPhotoSlots();
-          renderCard();
-          warnIfLinkTooLongForInsta();
         });
         row.append(thumb, label, addBtn, ...(isCustom ? [removeBtn] : []), input);
         list.appendChild(row);
       }
     }
 
-    // Instagram DMs cap messages at ~1,000 characters. Photos are kept
-    // tiny (~200px) so the full link usually fits; warn right away when
-    // it passes that anyway (busy photos / long message), so the sender
-    // knows before copying. The button copies the full link directly.
+    // Instagram DMs cap messages at ~1,000 characters. Hosted photo
+    // links (~55 chars each) keep the share link well under that with
+    // several photos; warn only if an in-link fallback photo or a long
+    // message pushes it over, so the sender knows before copying.
     function warnIfLinkTooLongForInsta() {
       try {
         const len = encodeState().length + location.origin.length + location.pathname.length + 7;
@@ -1475,6 +1493,35 @@
           showToast("Heads up: link is " + len + " chars — over Instagram's ~1,000 limit. Best for WhatsApp/X/email, or trim the message/photos for Insta.");
         }
       } catch (e) {}
+    }
+
+    // Upload a (already-shrunk) photo data URL to a free host and return
+    // its short public link, or null if every host is unreachable.
+    // PixelVault needs no key/account and explicitly allows browser
+    // uploads from any origin (CORS verified). Its keyless links last
+    // ~30 days — plenty for a Christmas card — and we keep the display
+    // copy locally either way. Never blocks the sender: callers fall
+    // back to storing the photo inside the link if this returns null.
+    async function uploadPhotoToHost(dataUrl) {
+      const base64 = String(dataUrl).split(",")[1] || "";
+      if (!base64) return null;
+      const bytes = Uint8Array.from(atob(base64), c => c.charCodeAt(0));
+      const blob = new Blob([bytes], { type: "image/jpeg" });
+      const form = new FormData();
+      form.append("file", blob, "photo.jpg");
+
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 20000);
+      const res = await fetch("https://api.pixelvault.dev/v1/images", {
+        method: "POST",
+        body: form,
+        signal: ctrl.signal
+      }).finally(() => clearTimeout(timer));
+      if (!res.ok) throw new Error("Host returned " + res.status);
+      const data = await res.json().catch(() => null);
+      const url = data && data.data && data.data.url ? String(data.data.url).trim() : "";
+      if (!/^https:\/\/\S+$/.test(url)) throw new Error("No URL in response");
+      return url;
     }
 
     function renderTracks() {
@@ -1705,8 +1752,9 @@
     }
 
     function encodeState() {
-      // Custom photos ride along in the link as small JPEG data URLs
-      // (key "ph"); preset slots are left out to keep the link short.
+      // Custom photos ride along under key "ph" as short hosted links
+      // (~55 chars each) — or, if the host was unreachable at upload
+      // time, as small in-link JPEG copies. Preset slots are left out.
       const customPhotos = state.photos.map((p, i) =>
         (p && !PRESET_PHOTOS.includes(p)) ? p : null
       );
@@ -1744,11 +1792,12 @@
         if (typeof data.mu === "string") state.musicId = data.mu;
         if (data.pm) state.patternMulti = true;
         if (Array.isArray(data.em)) state.emojis = data.em.filter(i => i && i.e).map(i => ({ e: String(i.e), x: Number(i.x) || 50, y: Number(i.y) || 50, s: Number(i.s) || 34, r: Number(i.r) || 0 }));
-        // Restore the sender's custom photos (small JPEG data URLs in
-        // the link). Slots without one fall back to the presets.
+        // Restore the sender's custom photos: hosted links (~55 chars)
+        // or, from older links, small in-link JPEG copies. Slots without
+        // one fall back to the presets.
         if (Array.isArray(data.ph)) {
           data.ph.forEach((p, i) => {
-            if (typeof p === "string" && p.startsWith("data:image/")) state.photos[i] = p;
+            if (typeof p === "string" && (p.startsWith("data:image/") || p.startsWith("https://"))) state.photos[i] = p;
           });
         }
         $("toInput").value = state.to;
@@ -1766,11 +1815,11 @@
     }
 
     // --- Share link -------------------------------------------------------
-    // The full card (photos included) lives after the # in the URL.
-    // Photos are shrunk to ~200px on upload so this full link stays
-    // short enough for Instagram DMs (~1,000 chars) — no shortener
-    // needed, and no external service involved. If a busy photo + long
-    // message still pushes it over, we warn at copy time.
+    // The card lives after the # in the URL. Photos are hosted
+    // separately (see uploadPhotoToHost) and only their short links
+    // ride along, so the full link stays well under Instagram's
+    // ~1,000-char DM limit even with several photos. If a long message
+    // or an in-link fallback photo still pushes it over, we warn.
     function copyTextToClipboard(text) {
       return navigator.clipboard.writeText(text).catch(() => {
         const tmp = document.createElement("input");
