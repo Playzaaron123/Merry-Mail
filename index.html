@@ -67,10 +67,35 @@
 
     .brand {
       font-family: "Playfair Display", Georgia, serif;
-      font-size: 1.45rem;
-      letter-spacing: 0.02em;
+      font-size: 1.6rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-shadow: 0 2px 14px rgba(212, 175, 55, 0.35);
     }
-    .brand span { color: var(--gold); }
+    .brand .brand-merry {
+      background: linear-gradient(135deg, #fff6e5 0%, #7ee0a8 55%, #2ecc71 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .brand .brand-mail {
+      background: linear-gradient(135deg, #ffe082 0%, #e74c3c 65%, #ff7675 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .brand .brand-icon {
+      font-size: 1.25rem;
+      filter: drop-shadow(0 0 8px rgba(255, 215, 0, 0.55));
+      animation: twinkle 2.4s ease-in-out infinite;
+    }
+    @keyframes twinkle {
+      0%, 100% { transform: scale(1) rotate(0deg); opacity: 1; }
+      50% { transform: scale(1.15) rotate(8deg); opacity: 0.85; }
+    }
 
     .header-actions { display: flex; gap: 10px; align-items: center; }
 
@@ -273,6 +298,23 @@
       overflow: hidden;
       z-index: 1;
       cursor: pointer;
+      transform-origin: left center;
+      transition: transform 0.72s cubic-bezier(0.22, 0.85, 0.3, 1), opacity 0.45s ease;
+    }
+
+    .book-wrapper.page-flip-in .page-base-right {
+      animation: pageTurnIn 0.7s cubic-bezier(0.22, 0.85, 0.3, 1);
+    }
+    .book-wrapper.page-flip-out .inside-left-face {
+      animation: pageTurnOut 0.7s cubic-bezier(0.22, 0.85, 0.3, 1);
+    }
+    @keyframes pageTurnIn {
+      0% { transform: perspective(1400px) rotateY(14deg) scale(0.98); filter: brightness(0.92); }
+      100% { transform: perspective(1400px) rotateY(0deg) scale(1); filter: brightness(1); }
+    }
+    @keyframes pageTurnOut {
+      0% { transform: perspective(1400px) rotateY(-18deg) scale(0.97); filter: brightness(0.9); }
+      100% { transform: perspective(1400px) rotateY(0deg) scale(1); filter: brightness(1); }
     }
 
     .front-leaf {
@@ -536,7 +578,12 @@
 </head>
 <body>
   <header>
-    <div class="brand">Merry <span>Mail</span></div>
+    <div class="brand">
+      <span class="brand-icon" aria-hidden="true">🎄</span>
+      <span class="brand-merry">Merry</span>
+      <span class="brand-mail">Mail</span>
+      <span class="brand-icon" aria-hidden="true">✨</span>
+    </div>
     <div class="header-actions">
       <button id="toggleModeBtn" type="button">Preview Recipient</button>
       <button id="shareBtn" class="primary" type="button">Copy Share Link</button>
@@ -898,6 +945,14 @@
 
     let mobileStep = 0; // 0 = front, 1 = photos, 2 = letter, 3 = photos (going back)
 
+    function triggerFlipAnim(cls) {
+      const book = $("bookWrapper");
+      book.classList.remove("page-flip-in", "page-flip-out");
+      void book.offsetWidth; // restart animation
+      book.classList.add(cls);
+      setTimeout(() => book.classList.remove(cls), 750);
+    }
+
     function applyMobileStep(step) {
       mobileStep = step;
       const book = $("bookWrapper");
@@ -907,11 +962,30 @@
       } else if (step === 1 || step === 3) {
         isCardOpen = true;
         book.classList.add("open", "mobile-photos");
+        triggerFlipAnim("page-flip-out");
         if (state.musicId && cardAudio.paused) playTrack(state.musicId, true);
       } else if (step === 2) {
         isCardOpen = true;
         book.classList.add("open");
         book.classList.remove("mobile-photos");
+        triggerFlipAnim("page-flip-in");
+      }
+    }
+
+    function setCardOpen(open) {
+      const isMobile = window.matchMedia("(max-width: 960px)").matches;
+      if (isMobile) {
+        applyMobileStep(open ? 1 : 0);
+        return;
+      }
+      isCardOpen = open;
+      const book = $("bookWrapper");
+      book.classList.toggle("open", isCardOpen);
+      if (!isCardOpen) {
+        book.classList.remove("mobile-photos");
+      } else {
+        triggerFlipAnim("page-flip-in");
+        if (state.musicId && cardAudio.paused) playTrack(state.musicId, true);
       }
     }
 
