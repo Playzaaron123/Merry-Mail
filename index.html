@@ -96,8 +96,7 @@
       0%, 100% { transform: scale(1) rotate(0deg); opacity: 1; }
       50% { transform: scale(1.15) rotate(8deg); opacity: 0.85; }
     }
-
-    .header-actions { display: flex; gap: 10px; align-items: center; }
+    .header-actions { display: flex; gap: 10px; align-items: center; flex-shrink: 0; }
 
     button {
       font-family: inherit;
@@ -109,6 +108,7 @@
       padding: 8px 16px;
       font-size: 0.85rem;
       font-weight: 500;
+      white-space: nowrap;
       transition: transform 0.15s ease, background 0.2s ease, filter 0.2s ease;
     }
     button:hover { background: rgba(255, 255, 255, 0.13); }
@@ -298,23 +298,7 @@
       overflow: hidden;
       z-index: 1;
       cursor: pointer;
-      transform-origin: left center;
-      transition: transform 0.72s cubic-bezier(0.22, 0.85, 0.3, 1), opacity 0.45s ease;
-    }
-
-    .book-wrapper.page-flip-in .page-base-right {
-      animation: pageTurnIn 0.7s cubic-bezier(0.22, 0.85, 0.3, 1);
-    }
-    .book-wrapper.page-flip-out .inside-left-face {
-      animation: pageTurnOut 0.7s cubic-bezier(0.22, 0.85, 0.3, 1);
-    }
-    @keyframes pageTurnIn {
-      0% { transform: perspective(1400px) rotateY(14deg) scale(0.98); filter: brightness(0.92); }
-      100% { transform: perspective(1400px) rotateY(0deg) scale(1); filter: brightness(1); }
-    }
-    @keyframes pageTurnOut {
-      0% { transform: perspective(1400px) rotateY(-18deg) scale(0.97); filter: brightness(0.9); }
-      100% { transform: perspective(1400px) rotateY(0deg) scale(1); filter: brightness(1); }
+      transition: opacity 0.28s ease;
     }
 
     .front-leaf {
@@ -515,33 +499,52 @@
 
     /* Mobile Book Animation & Page Flipping */
     @media (max-width: 960px) {
+      header { padding: 12px 14px; gap: 8px; }
+      .brand { font-size: 1.25rem; gap: 5px; }
+      header button { padding: 7px 12px; font-size: 0.78rem; }
       main { grid-template-columns: 1fr; }
       .editor-panel { position: static; max-height: none; order: 2; }
-      .stage { order: 1; min-height: 460px; padding: 8px 0; perspective: 1400px; }
+      .stage { order: 1; min-height: 460px; padding: 8px 0; perspective: 1200px; }
       :root {
-        --book-w: min(88vw, 350px);
-        --book-h: min(116vw, 460px);
-        --transition: 0.72s cubic-bezier(0.22, 0.85, 0.3, 1);
+        --book-w: min(90vw, 350px);
+        --book-h: min(118vw, 460px);
+        --transition: 0.45s ease;
       }
-      .book-wrapper.open { transform: translateX(0) scale(0.98); }
-      .book-wrapper.open .front-leaf {
-        transform: rotateY(-178deg);
-        transform-origin: left center;
+      .book-wrapper.open { transform: none; }
+      .book-wrapper .front-leaf {
+        transform: rotateY(0deg);
         opacity: 1;
         pointer-events: auto;
-        z-index: 2;
+        z-index: 10;
+      }
+      .book-wrapper .cover-face {
+        opacity: 1;
+        pointer-events: auto;
+      }
+      .book-wrapper .inside-left-face {
+        transform: none;
+        opacity: 0;
+        pointer-events: none;
+        z-index: 1;
+      }
+      .book-wrapper.open .front-leaf {
+        transform: rotateY(-180deg);
+        opacity: 0;
+        pointer-events: none;
+        z-index: 1;
       }
       .book-wrapper.open .cover-face {
         opacity: 0;
         pointer-events: none;
       }
       .book-wrapper.open .inside-left-face {
-        transform: rotateY(180deg);
         opacity: 0;
         pointer-events: none;
       }
       .book-wrapper.open.mobile-photos .front-leaf {
         transform: rotateY(0deg);
+        opacity: 1;
+        pointer-events: auto;
         z-index: 20;
       }
       .book-wrapper.open.mobile-photos .cover-face {
@@ -549,10 +552,14 @@
         pointer-events: none;
       }
       .book-wrapper.open.mobile-photos .inside-left-face {
-        transform: rotateY(0deg);
+        transform: none;
         opacity: 1;
         pointer-events: auto;
         z-index: 21;
+      }
+      .book-wrapper.open.mobile-photos .page-base-right {
+        opacity: 0;
+        pointer-events: none;
       }
     }
 
@@ -945,14 +952,6 @@
 
     let mobileStep = 0; // 0 = front, 1 = photos, 2 = letter, 3 = photos (going back)
 
-    function triggerFlipAnim(cls) {
-      const book = $("bookWrapper");
-      book.classList.remove("page-flip-in", "page-flip-out");
-      void book.offsetWidth; // restart animation
-      book.classList.add(cls);
-      setTimeout(() => book.classList.remove(cls), 750);
-    }
-
     function applyMobileStep(step) {
       mobileStep = step;
       const book = $("bookWrapper");
@@ -962,30 +961,11 @@
       } else if (step === 1 || step === 3) {
         isCardOpen = true;
         book.classList.add("open", "mobile-photos");
-        triggerFlipAnim("page-flip-out");
         if (state.musicId && cardAudio.paused) playTrack(state.musicId, true);
       } else if (step === 2) {
         isCardOpen = true;
         book.classList.add("open");
         book.classList.remove("mobile-photos");
-        triggerFlipAnim("page-flip-in");
-      }
-    }
-
-    function setCardOpen(open) {
-      const isMobile = window.matchMedia("(max-width: 960px)").matches;
-      if (isMobile) {
-        applyMobileStep(open ? 1 : 0);
-        return;
-      }
-      isCardOpen = open;
-      const book = $("bookWrapper");
-      book.classList.toggle("open", isCardOpen);
-      if (!isCardOpen) {
-        book.classList.remove("mobile-photos");
-      } else {
-        triggerFlipAnim("page-flip-in");
-        if (state.musicId && cardAudio.paused) playTrack(state.musicId, true);
       }
     }
 
