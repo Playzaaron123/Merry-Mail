@@ -1804,36 +1804,48 @@
     }
 
     async function shrinkUrl(longUrl) {
-      // Primary: TinyURL's public create API (no key needed).
-      try {
-        const ctrl = new AbortController();
-        const t = setTimeout(() => ctrl.abort(), SHORT_SHARE_TIMEOUT_MS);
-        const res = await fetch(
-          "https://tinyurl.com/api-create.php?url=" + encodeURIComponent(longUrl),
-          { signal: ctrl.signal }
-        );
-        clearTimeout(t);
-        if (res.ok) {
-          const short = (await res.text()).trim();
-          if (/^https?:\/\/\S+$/.test(short)) return short;
+      // Browser-friendly shorteners (TinyURL blocks cross-origin calls,
+      // which is why the first version silently fell back to full links).
+      // spoo.me answers with CORS + no key needed; CleanURI is the backup.
+      const tries = [
+        async () => {
+          const ctrl = new AbortController();
+          const t = setTimeout(() => ctrl.abort(), SHORT_SHARE_TIMEOUT_MS);
+          const res = await fetch("https://spoo.me/api/v1/shorten", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ long_url: longUrl }),
+            signal: ctrl.signal
+          });
+          clearTimeout(t);
+          if (!res.ok) return null;
+          const data = await res.json().catch(() => null);
+          const short = data && data.short_url ? String(data.short_url).trim() : "";
+          return /^https?:\/\/\S+$/.test(short) ? short : null;
+        },
+        async () => {
+          const ctrl = new AbortController();
+          const t = setTimeout(() => ctrl.abort(), SHORT_SHARE_TIMEOUT_MS);
+          const res = await fetch("https://cleanuri.com/api/v1/shorten", {
+            method: "POST",
+            headers: { "Content-Type": "application/x-www-form-urlencoded" },
+            body: "url=" + encodeURIComponent(longUrl),
+            signal: ctrl.signal
+          });
+          clearTimeout(t);
+          if (!res.ok) return null;
+          const data = await res.json().catch(() => null);
+          const short = data && data.result ? String(data.result).trim() : "";
+          return /^https?:\/\/\S+$/.test(short) ? short : null;
         }
-      } catch (e) { /* fall through to the fallback below */ }
-
-      // Fallback: is.gd create API.
-      try {
-        const ctrl = new AbortController();
-        const t = setTimeout(() => ctrl.abort(), SHORT_SHARE_TIMEOUT_MS);
-        const res = await fetch(
-          "https://is.gd/create.php?format=simple&url=" + encodeURIComponent(longUrl),
-          { signal: ctrl.signal }
-        );
-        clearTimeout(t);
-        if (res.ok) {
-          const short = (await res.text()).trim();
-          if (/^https?:\/\/\S+$/.test(short)) return short;
-        }
-      } catch (e) { /* give up shortening — full link is still usable */ }
-      return null;
+      ];
+      for (const attempt of tries) {
+        try {
+          const short = await attempt();
+          if (short) return short;
+        } catch (e) { /* try the next shortener */ }
+      }
+      return null; // give up shortening — full link is still usable
     }
 
     $("shareBtn").addEventListener("click", async () => {
