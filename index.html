@@ -493,7 +493,7 @@
       text-align: center;
       position: relative;
     }
-    .letter-deco { position: absolute; top: -11px; left: 50%; transform: translateX(-50%); background: var(--letter-bg); padding: 0 10px; color: #b8860b; font-size: 1rem; line-height: 1; }
+    .letter-deco { position: absolute; top: -11px; left: 50%; transform: translateX(-50%); font-size: 1rem; line-height: 1; background: transparent; padding: 0; }
     .letter-divider { display: flex; align-items: center; gap: 8px; margin: 4px 8px 0; color: #b8860b; font-size: 0.8rem; }
     .letter-divider::before, .letter-divider::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, rgba(184,134,11,0.6), transparent); }
     .letter-to {
@@ -597,6 +597,13 @@
          Reads as flipping the photos page over to the letter. */
       .book-wrapper.open.mobile-letter { transform: translateX(0); }
       .book-wrapper.open.mobile-letter .front-leaf { transform: rotateY(0deg); }
+      /* While the letter is showing, the (back-at-0deg) leaf sits on top
+         of it in 3D space and would swallow every tap. Let taps pass
+         through it so they land on the letter underneath — tapping the
+         letter then flipping back to photos (and on to the front page)
+         actually works on phones. */
+      .book-wrapper.open.mobile-letter .front-leaf { pointer-events: none; }
+      .book-wrapper.open.mobile-letter .page-base-right { position: relative; z-index: 12; }
       .page-base-right { padding: 18px 16px; }
       .letter-border { padding: 16px 14px; }
       .letter-to { font-size: 1.2rem; margin-bottom: 8px; }
