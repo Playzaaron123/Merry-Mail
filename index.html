@@ -111,6 +111,7 @@
       justify-items: center;
     }
     body.recipient-mode .editor-panel { display: none; }
+    body.recipient-mode #toggleModeBtn { display: none !important; }
 
     .editor-panel {
       background: var(--bg-panel);
@@ -821,8 +822,30 @@
 
       MUSIC_TRACKS.forEach(t => {
         const item = document.createElement("div");
-        item.className = "track-item" + (state.musicId === t.id ? " active" : "");
-        item.innerHTML = `<div><strong>${t.title}</strong><div style="opacity:0.7;font-size:0.72rem">${t.artist}</div></div>`;
+        const isCurrent = state.musicId === t.id;
+        const isPlayingThis = isCurrent && !cardAudio.paused && cardAudio.dataset.trackId === t.id;
+        item.className = "track-item" + (isCurrent ? " active" : "");
+
+        const info = document.createElement("div");
+        info.innerHTML = `<strong>${t.title}</strong><div style="opacity:0.7;font-size:0.72rem">${t.artist}</div>`;
+
+        const listenBtn = document.createElement("button");
+        listenBtn.type = "button";
+        listenBtn.textContent = isPlayingThis ? "Pause" : "Listen";
+        listenBtn.style.padding = "5px 12px";
+        listenBtn.style.fontSize = "0.74rem";
+        listenBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (isPlayingThis) {
+            cardAudio.pause();
+          } else {
+            state.musicId = t.id;
+            playTrack(t.id, true);
+          }
+          renderTracks();
+        });
+
+        item.append(info, listenBtn);
         item.addEventListener("click", () => {
           state.musicId = t.id;
           playTrack(t.id, true);
@@ -860,8 +883,8 @@
       btn.textContent = playing ? "Pause" : "Play";
     }
 
-    cardAudio.addEventListener("play", renderMusicDock);
-    cardAudio.addEventListener("pause", renderMusicDock);
+    cardAudio.addEventListener("play", () => { renderMusicDock(); renderTracks(); });
+    cardAudio.addEventListener("pause", () => { renderMusicDock(); renderTracks(); });
 
     $("toggleMusicBtn").addEventListener("click", () => {
       if (!state.musicId) return;
@@ -870,9 +893,34 @@
       } else {
         cardAudio.pause();
       }
+      renderMusicDock();
     });
 
+    let mobileStep = 0; // 0 = front, 1 = photos, 2 = letter, 3 = photos (going back)
+
+    function applyMobileStep(step) {
+      mobileStep = step;
+      const book = $("bookWrapper");
+      if (step === 0) {
+        isCardOpen = false;
+        book.classList.remove("open", "mobile-photos");
+      } else if (step === 1 || step === 3) {
+        isCardOpen = true;
+        book.classList.add("open", "mobile-photos");
+        if (state.musicId && cardAudio.paused) playTrack(state.musicId, true);
+      } else if (step === 2) {
+        isCardOpen = true;
+        book.classList.add("open");
+        book.classList.remove("mobile-photos");
+      }
+    }
+
     function setCardOpen(open) {
+      const isMobile = window.matchMedia("(max-width: 960px)").matches;
+      if (isMobile) {
+        applyMobileStep(open ? 1 : 0);
+        return;
+      }
       isCardOpen = open;
       const book = $("bookWrapper");
       book.classList.toggle("open", isCardOpen);
@@ -885,27 +933,24 @@
 
     $("frontLeaf").addEventListener("click", () => {
       const isMobile = window.matchMedia("(max-width: 960px)").matches;
-      if (!isCardOpen) {
-        setCardOpen(true);
+      if (!isMobile) {
+        setCardOpen(!isCardOpen);
         return;
       }
-      if (isMobile) {
-        const book = $("bookWrapper");
-        if (book.classList.contains("mobile-photos")) {
-          book.classList.remove("mobile-photos");
-        } else {
-          setCardOpen(false);
-        }
-      } else {
-        setCardOpen(false);
+      if (mobileStep === 0) {
+        applyMobileStep(1); // Front -> Photos
+      } else if (mobileStep === 1) {
+        applyMobileStep(2); // Photos -> Letter
+      } else if (mobileStep === 3) {
+        applyMobileStep(0); // Photos -> Front
       }
     });
 
     $("bookWrapper").querySelector(".page-base-right").addEventListener("click", () => {
       const isMobile = window.matchMedia("(max-width: 960px)").matches;
-      if (!isCardOpen) return;
-      if (isMobile) {
-        $("bookWrapper").classList.add("mobile-photos");
+      if (!isMobile) return;
+      if (mobileStep === 2) {
+        applyMobileStep(3); // Letter -> Photos (back)
       }
     });
 
