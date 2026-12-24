@@ -496,6 +496,18 @@
       position: relative;
     }
     .letter-deco { position: absolute; top: -11px; left: 50%; transform: translateX(-50%); font-size: 1rem; line-height: 1; background: transparent; padding: 0; }
+    /* Emoji stickers the sender can place anywhere on the letter.
+       Purely decorative for the recipient (no tap behaviour). */
+    .letter-emoji-layer { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 5; }
+    .letter-emoji { position: absolute; transform: translate(-50%,-50%); line-height: 1; user-select: none; -webkit-user-select: none; touch-action: none; }
+    /* In the editor (not recipient view) emojis can be dragged/removed */
+    body:not(.recipient-mode) .letter-emoji-layer { pointer-events: auto; }
+    body:not(.recipient-mode) .letter-emoji { cursor: grab; }
+    body:not(.recipient-mode) .letter-emoji:hover { outline: 2px dashed rgba(184,134,11,0.7); outline-offset: 3px; border-radius: 8px; }
+    body:not(.recipient-mode) .letter-emoji.dragging { cursor: grabbing; outline: 2px solid #c9973e; outline-offset: 3px; border-radius: 8px; }
+    .emoji-chip { display:inline-flex; align-items:center; gap:6px; background:rgba(11,19,32,0.6); border:1px solid rgba(255,255,255,0.14); border-radius:999px; padding:4px 6px 4px 12px; font-size:1rem; }
+    .emoji-chip button { padding:2px 8px; font-size:0.72rem; }
+    .emoji-quick { font-size:1.25rem; padding:6px 9px; line-height:1; background:rgba(11,19,32,0.6); }
     .letter-divider { display: flex; align-items: center; gap: 8px; margin: 4px 8px 0; color: #b8860b; font-size: 0.8rem; }
     .letter-divider::before, .letter-divider::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, rgba(184,134,11,0.6), transparent); }
     .letter-to {
@@ -605,7 +617,7 @@
          letter then flipping back to photos (and on to the front page)
          actually works on phones. */
       .book-wrapper.open.mobile-letter .front-leaf { pointer-events: none; }
-      .book-wrapper.open.mobile-letter .page-base-right { position: relative; z-index: 12; }
+      .book-wrapper.open.mobile-letter .page-base-right { z-index: 12; }
       .page-base-right { padding: 18px 16px; }
       .letter-border { padding: 16px 14px; }
       .letter-to { font-size: 1.2rem; margin-bottom: 8px; }
@@ -698,6 +710,14 @@
         <textarea id="messageInput" maxlength="400">Wishing you warmth, laughter, and cozy winter nights filled with holiday cheer.</textarea>
         <label class="field-label" for="fromInput">From</label>
         <input id="fromInput" type="text" maxlength="40" value="With love, Santa" />
+        <label class="field-label">Letter Emojis — add any emoji, then drag it around on the letter</label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <input id="letterEmojiInput" type="text" placeholder="Type or paste an emoji…" maxlength="16" style="flex:1;min-width:140px" />
+          <button id="addLetterEmojiBtn" type="button" class="primary">Add</button>
+        </div>
+        <div id="emojiQuickRow" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px"></div>
+        <div id="letterEmojiList" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px"></div>
+        <div style="font-size:0.72rem;color:var(--text-muted);margin-top:6px">Tip: open the card, then drag an emoji on the letter to move it. Double-click an emoji on the letter to remove it.</div>
       </div>
 
       <div class="section">
@@ -734,6 +754,7 @@
               <div id="cardFrom" class="letter-from">With love, Santa</div>
             </div>
           </div>
+          <div id="letterEmojiLayer" class="letter-emoji-layer"></div>
         </div>
 
         <!-- Flipping Front Leaf -->
@@ -827,7 +848,8 @@
       from: "With love, Santa",
       photoCount: 4,
       photos: [...PRESET_PHOTOS],
-      musicId: "last-christmas"
+      musicId: "last-christmas",
+      emojis: []
     };
 
     let isCardOpen = false;
@@ -920,6 +942,7 @@
       $("cardTo").textContent = state.to;
       $("cardMessage").textContent = state.message;
       $("cardFrom").textContent = state.from;
+      renderLetterEmojis();
 
       const grid = $("photoGrid");
       grid.className = `photo-grid count-${state.photoCount}`;
@@ -935,6 +958,116 @@
       }
       renderMusicDock();
     }
+
+    const EMOJI_QUICK = ["🎄","🎅","⛄","🦌","🎁","❄️","⭐","🔔","❤️","🎶","🍬","🧦"];
+
+    function renderLetterEmojis() {
+      const layer = $("letterEmojiLayer");
+      if (!layer) return;
+      layer.innerHTML = "";
+      (state.emojis || []).forEach((item, idx) => {
+        const el = document.createElement("div");
+        el.className = "letter-emoji";
+        el.textContent = item.e;
+        el.dataset.idx = idx;
+        el.style.left = item.x + "%";
+        el.style.top = item.y + "%";
+        el.style.fontSize = (item.s || 34) + "px";
+        el.title = document.body.classList.contains("recipient-mode") ? "" : "Drag to move · double-click to remove";
+        layer.appendChild(el);
+      });
+    }
+
+    function renderEmojiList() {
+      const list = $("letterEmojiList");
+      if (!list) return;
+      list.innerHTML = "";
+      (state.emojis || []).forEach((item, idx) => {
+        const chip = document.createElement("span");
+        chip.className = "emoji-chip";
+        const face = document.createElement("span");
+        face.textContent = item.e;
+        const del = document.createElement("button");
+        del.type = "button";
+        del.textContent = "Remove";
+        del.addEventListener("click", () => {
+          state.emojis.splice(idx, 1);
+          renderEmojiList();
+          renderLetterEmojis();
+        });
+        chip.append(face, del);
+        list.appendChild(chip);
+      });
+      const quick = $("emojiQuickRow");
+      if (quick) {
+        quick.innerHTML = "";
+        EMOJI_QUICK.forEach(em => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "emoji-quick";
+          b.textContent = em;
+          b.title = "Add " + em;
+          b.addEventListener("click", () => addLetterEmoji(em));
+          quick.appendChild(b);
+        });
+      }
+    }
+
+    function addLetterEmoji(value) {
+      const e = (value || "").trim();
+      if (!e) return;
+      if (state.emojis.length >= 24) { showToast("That's plenty of emojis!"); return; }
+      // Scatter new stickers around the centre so they don't all stack
+      const n = state.emojis.length;
+      const spot = [
+        { x: 50, y: 50 }, { x: 18, y: 16 }, { x: 82, y: 16 }, { x: 18, y: 84 },
+        { x: 82, y: 84 }, { x: 50, y: 14 }, { x: 50, y: 86 }, { x: 12, y: 50 }, { x: 88, y: 50 }
+      ][n % 9];
+      state.emojis.push({ e, x: spot.x, y: spot.y, s: 34 });
+      renderEmojiList();
+      renderLetterEmojis();
+      showToast("Emoji added — drag it on the letter to move it");
+    }
+
+    // Drag emojis around the letter (editor only) + double-click to remove.
+    // Positions are stored as % of the page so they survive phone/desktop sizes.
+    let emojiDrag = null;
+    document.addEventListener("pointerdown", (ev) => {
+      if (document.body.classList.contains("recipient-mode")) return;
+      const el = ev.target.closest ? ev.target.closest(".letter-emoji") : null;
+      if (!el) return;
+      const layer = $("letterEmojiLayer");
+      const rect = layer.getBoundingClientRect();
+      if (!rect.width) return;
+      emojiDrag = { el, idx: Number(el.dataset.idx), rect, moved: false };
+      el.classList.add("dragging");
+      ev.preventDefault();
+    });
+    document.addEventListener("pointermove", (ev) => {
+      if (!emojiDrag) return;
+      const { el, idx, rect } = emojiDrag;
+      const x = Math.min(96, Math.max(4, ((ev.clientX - rect.left) / rect.width) * 100));
+      const y = Math.min(96, Math.max(4, ((ev.clientY - rect.top) / rect.height) * 100));
+      if (state.emojis[idx]) { state.emojis[idx].x = Math.round(x * 10) / 10; state.emojis[idx].y = Math.round(y * 10) / 10; }
+      el.style.left = x + "%";
+      el.style.top = y + "%";
+      emojiDrag.moved = true;
+    });
+    document.addEventListener("pointerup", () => {
+      if (!emojiDrag) return;
+      emojiDrag.el.classList.remove("dragging");
+      emojiDrag = null;
+    });
+    document.addEventListener("dblclick", (ev) => {
+      if (document.body.classList.contains("recipient-mode")) return;
+      const el = ev.target.closest ? ev.target.closest(".letter-emoji") : null;
+      if (!el) return;
+      const idx = Number(el.dataset.idx);
+      if (state.emojis[idx]) state.emojis.splice(idx, 1);
+      renderEmojiList();
+      renderLetterEmojis();
+      showToast("Emoji removed");
+    });
 
     function renderSwatches() {
       const renderGroup = (containerId, key) => {
@@ -1207,7 +1340,8 @@
         m: state.message,
         f: state.from,
         n: state.photoCount,
-        mu: state.musicId
+        mu: state.musicId,
+        em: state.emojis
       };
       return btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
     }
@@ -1227,6 +1361,7 @@
         if (data.f) state.from = data.f;
         if (data.n) state.photoCount = Number(data.n);
         if (typeof data.mu === "string") state.musicId = data.mu;
+        if (Array.isArray(data.em)) state.emojis = data.em.filter(i => i && i.e).map(i => ({ e: String(i.e), x: Number(i.x) || 50, y: Number(i.y) || 50, s: Number(i.s) || 34 }));
         $("toInput").value = state.to;
         $("messageInput").value = state.message;
         $("fromInput").value = state.from;
@@ -1275,6 +1410,15 @@
       resizeTimer = setTimeout(renderCard, 150);
     });
 
+    $("addLetterEmojiBtn").addEventListener("click", () => {
+      addLetterEmoji($("letterEmojiInput").value);
+      $("letterEmojiInput").value = "";
+      $("letterEmojiInput").focus();
+    });
+    $("letterEmojiInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") { e.preventDefault(); $("addLetterEmojiBtn").click(); }
+    });
+
     $("toInput").addEventListener("input", (e) => { state.to = e.target.value; renderCard(); });
     $("messageInput").addEventListener("input", (e) => { state.message = e.target.value; renderCard(); });
     $("fromInput").addEventListener("input", (e) => { state.from = e.target.value; renderCard(); });
@@ -1285,6 +1429,7 @@
     });
 
     loadStateFromHash();
+    renderEmojiList();
     renderSwatches();
     renderPatterns();
     renderPhotoSlots();
