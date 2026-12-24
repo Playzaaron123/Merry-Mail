@@ -1224,9 +1224,18 @@
         startRot: item.r || 0,
         moved: false
       };
-      selectedEmojiIdx = idx;
+      if (selectedEmojiIdx !== idx) {
+        // Clicking a DIFFERENT emoji must move the selection (and its
+        // gold rotate/resize handles) onto that emoji. Previously only
+        // the panel updated, so the handles stayed on the first emoji
+        // ever added and the clicked one couldn't be rotated/resized.
+        selectedEmojiIdx = idx;
+        renderLetterEmojis();
+        const fresh = layer.querySelector(`.letter-emoji[data-idx="${idx}"]`);
+        if (fresh) emojiDrag.el = fresh;
+      }
       renderEmojiControls();
-      el.classList.add("dragging");
+      emojiDrag.el.classList.add("dragging");
       // NOTE: no preventDefault() here — on real phones it can swallow
       // the tap and make the card feel like it won't open. Dragging
       // still works via pointermove; the tiny jitter is harmless.
